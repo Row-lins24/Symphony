@@ -19,7 +19,8 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 OUT = os.path.dirname(os.path.abspath(__file__))
-REG = "REGISTRATIONNUMBER"          # placeholder, replaced by student
+REG = "C026-01-1070/2021"          # as it appears on the title page and in the workbook
+REG_FILE = REG.replace("/", "-")    # slashes are illegal in filenames
 STUDENT = "Odhiambo Jerry Rowlins"
 CODE = "CCS 4205"
 TITLE = "Managing, Marketing and Scaling CampusIQ: A Sustainable Technology Venture Analysis"
@@ -980,7 +981,7 @@ para(
     "by the tool or by the author, because none exists yet at this stage of the project. Where figures "
     "are hypothetical they are labelled as such and justified in Appendix A.", first_indent=False)
 
-DOCX_PATH = os.path.join(OUT, f"CCS4205_TermPaper_{REG}.docx")
+DOCX_PATH = os.path.join(OUT, f"CCS4205_TermPaper_{REG_FILE}.docx")
 doc.save(DOCX_PATH)
 
 # ----------------------------------------------------------------------------
@@ -1436,7 +1437,7 @@ for row in risks:
     r += 1
 widths(ws, {"A": 46, "B": 5, "C": 5, "D": 52, "E": 14, "F": 44})
 
-XLSX_PATH = os.path.join(OUT, f"CCS4205_TermPaper_Financials_{REG}.xlsx")
+XLSX_PATH = os.path.join(OUT, f"CCS4205_TermPaper_Financials_{REG_FILE}.xlsx")
 wb.save(XLSX_PATH)
 
 # ----------------------------------------------------------------------------

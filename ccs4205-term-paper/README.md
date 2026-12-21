@@ -7,28 +7,26 @@ Built from Dr George Musumba's brief, *CCS 4205 Weeks 11–14 Term Paper* (PDF a
 
 | File | What it is |
 |---|---|
-| `CCS4205_TermPaper_REGISTRATIONNUMBER.docx` | The report. Editable Word, Times New Roman 12 pt, 1.5 line spacing, numbered pages, APA 7th. |
-| `CCS4205_TermPaper_Financials_REGISTRATIONNUMBER.xlsx` | The required editable spreadsheet. 8 sheets, live formulas. |
+| `CCS4205_TermPaper_C026-01-1070-2021.docx` | The report. Editable Word, Times New Roman 12 pt, 1.5 line spacing, numbered pages, APA 7th. |
+| `CCS4205_TermPaper_Financials_C026-01-1070-2021.xlsx` | The required editable spreadsheet. 8 sheets, live formulas. |
 | `build_paper.py` | The generator. Edit and re-run if you want to regenerate. |
 
-## DO THESE FOUR THINGS BEFORE YOU SUBMIT
+Registration number **C026-01-1070/2021** is filled in on the title page and in the workbook.
+Filenames use hyphens instead of slashes (`C026-01-1070-2021`), because `/` is illegal in
+filenames — the document itself shows the number in its correct form.
 
-1. **Rename both files** and replace the placeholder in the title page.
-   The brief says the report must be named `CCS4205_TermPaper_<RegistrationNumber>.docx`.
-   Find-and-replace `REGISTRATIONNUMBER` with your actual registration number in both filenames
-   and on the title page (your reg. number is not anywhere in your Gmail or Drive, so I could not
-   fill it in for you).
+## DO THESE THREE THINGS BEFORE YOU SUBMIT
 
-2. **Read it end to end, and change what is not yours.** The paper is written in the first person
+1. **Read it end to end, and change what is not yours.** The paper is written in the first person
    about your venture, but the judgements are mine. Replace any recommendation you would not
    defend in a viva. Section comments in yellow in Word are not included — add your own notes as
    you go.
 
-3. **Check every reference.** All 15 are real, but you must be able to say you have consulted
+2. **Check every reference.** All 15 are real, but you must be able to say you have consulted
    them. Delete any you have not read and replace it with one you have (Week 11–14 slides count
    as course material and are cited in-text as such).
 
-4. **Keep the AI Use Disclosure Statement (Appendix D).** The brief is explicit: *failure to
+3. **Keep the AI Use Disclosure Statement (Appendix D).** The brief is explicit: *failure to
    disclose the use of AI tools results in a score of zero*. Read it and make it accurate for
    your actual workflow — if you also used another tool (Grammarly, a paraphraser, Copilot in
    Word), add it. If you rewrite sections yourself, say so.
@@ -37,7 +35,8 @@ Built from Dr George Musumba's brief, *CCS 4205 Weeks 11–14 Term Paper* (PDF a
 
 - **Deadline:** on or before **Tuesday 5 January 2027**
 - **To:** `george.musumba@hotmail.com` (note: *hotmail*, not the dkut.ac.ke address he sends from)
-- **Attach:** the .docx **and** the .xlsx
+- **Attach:** `CCS4205_TermPaper_C026-01-1070-2021.docx` **and**
+  `CCS4205_TermPaper_Financials_C026-01-1070-2021.xlsx`
 
 ## What the paper actually argues
 
