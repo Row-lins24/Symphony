@@ -1,0 +1,879 @@
+CAMPUSIQ: DESIGN AND DEVELOPMENT OF A COURSE-BASED COLLABORATION PLATFORM WITH A RETRIEVAL-AUGMENTED STUDY ASSISTANT
+
+
+ODHIAMBO JERRY ROWLINS
+ALVIN NDIRITU WANJIKU
+
+
+A proposal submitted to the Department of Computer Science, School of Computer Science and Information Technology, in partial fulfilment of the requirements for the award of the degree of Bachelor of Science in Computer Science of Dedan Kimathi University of Technology.
+
+
+JULY 2026
+________________
+
+
+DECLARATION
+Candidate's Declaration
+This proposal is our original work and has not been presented for a degree at any other University.
+
+
+Name: Odhiambo Jerry Rowlins
+Signature: _________________
+Date: _________________
+
+
+Name: Alvin Ndiritu Wanjiku
+Signature: _________________
+Date: _________________
+Supervisor's Declaration
+This proposal has been submitted for examination with my approval as a University Supervisor.
+
+
+Name: Dr. George Musumba
+Signature: _________________
+Date: _________________
+________________
+
+
+TABLE OF CONTENTS
+CHAPTER ONE: INTRODUCTION        1
+1.1 Background        1
+1.2 Statement of the Problem        5
+1.3 Objectives        6
+1.4 Research Questions        7
+1.5 Justification        7
+1.6 Scope        9
+1.7 Limitations        11
+1.8 Assumptions and Implementation Constraints        12
+CHAPTER TWO: LITERATURE REVIEW        14
+2.1 Introduction        14
+2.2 Case Studies        14
+2.2.1 Case Study 1: Retrieval-Augmented Tutoring for Course-Grounded Instruction        14
+2.2.2 Case Study 2: Ontology-Grounded RAG for a Safety-Critical Domain        15
+2.2.3 Case Study 3: e-Learning Implementation Challenges in Kenyan Universities        16
+2.2.4 Case Study 4: Student Experiences of AI Hallucination in a Technical Programme        18
+2.3 Summary        19
+2.4 Research Gap        20
+2.5 Proposed Methodology        21
+CHAPTER THREE: METHODOLOGY        23
+3.1 Introduction        23
+3.2 Fact Finding Techniques        23
+3.3 Software Design        24
+3.3.1 Preliminary System Design Diagrams        25
+3.4 Preliminary Data Processing and Analysis        26
+3.5 System Requirements        27
+3.5.1 Functional Requirements        27
+3.5.2 Non-Functional Requirements        28
+3.5.3 Intelligent Features        29
+3.5.4 Collaborative Learning Features        29
+3.5.5 Learning Analytics Capabilities        30
+3.6 Proposed System Architecture        30
+3.6.1 Retrieval-Augmented Generation Workflow        32
+3.7 Database Design Considerations        34
+3.8 Development Tools and Technologies        35
+3.9 Testing Strategy        36
+3.10 Evaluation Plan        37
+REFERENCES        40
+APPENDICES        41
+Appendix A: Resources (Hardware and Software)        41
+Appendix B: Project Gantt Chart        41
+Appendix C: Budget        42
+
+
+________________
+
+
+LIST OF TABLES
+Table 1: Functional Requirements
+Table 2: Non-Functional Requirements
+Table 3: Intelligent Features
+Table 4: Collaborative Learning Features
+Table 5: Learning Analytics Capabilities
+Table 6: Development Tools and Technologies
+Table 7: Test Cases
+Table 8: Evaluation Metrics
+Table 9: Resources (Hardware and Software)
+Table 10: Project Gantt Chart
+Table 11: Estimated Project Budget
+
+
+LIST OF FIGURES
+Figure 1: Proposed System Architecture
+Figure 2: RAG Workflow
+________________
+
+
+GLOSSARY OF TERMS
+Retrieval-Augmented Generation (RAG): An approach in which a language model's answer is generated using passages retrieved from a specific, curated body of text rather than from the model's general training knowledge alone.
+Large Language Model (LLM): An artificial intelligence system trained on large volumes of text that generates natural-language responses by predicting likely word sequences.
+Hallucination: The generation of content by an AI system that appears fluent and confident but is factually incorrect, fabricated, or unsupported by any verifiable source.
+Vector Embedding: A numerical representation of a piece of text that captures its meaning, allowing pieces of text with similar meaning to be compared and matched mathematically.
+Semantic Search / Retrieval: A search technique that matches a query to content based on meaning rather than exact keyword overlap, typically implemented using vector embeddings.
+Metadata: Structured descriptive information attached to a resource, such as its course, topic, semester, and uploader, that supports search and organization.
+Application Programming Interface (API): A defined set of rules that allows one software system to request services or data from another.
+Learning Management System (LMS): Institutional software, such as Moodle or Canvas, used to deliver official course content, assignments, and grades.
+Object-Relational Mapping (ORM): A programming technique, implemented in this project through Drizzle ORM, that allows a relational database to be queried and updated using code rather than raw structured query language.
+Minimum Viable Product (MVP): The smallest version of a system that includes enough functionality to be usable and testable by real users.
+Agile Software Development: An iterative approach to software development in which work is delivered in short cycles, allowing requirements to be refined as the project progresses (Beck et al., 2001).
+CHAPTER ONE: INTRODUCTION
+1.1 Background
+Over the past two decades, higher education institutions worldwide have progressively layered digital tools onto the traditional lecture-and-notes model of instruction, so that a typical university course today is supported not by one system but by several: a learning management system such as Moodle or Canvas for official content and grades, a messaging application such as WhatsApp or Telegram for day-to-day discussion among students, a general-purpose cloud storage service such as Google Drive for sharing notes and slides, and increasingly a general-purpose AI chatbot for revision and homework help. Each of these tools was designed for a broad audience and a broad purpose rather than for the specific workflow of a student trying to revise a single course, so a student assembling a coherent picture of a topic must move across several disconnected interfaces, each with its own search behaviour, its own history, and its own conventions for where a given file or message might be found. This convenience-driven fragmentation comes at a structural cost, because messaging platforms organize content chronologically rather than thematically, so a discussion about a specific concept from three weeks earlier becomes difficult to locate again once the conversation has moved on to other topics. The consequence, repeated across institutions and disciplines, is that valuable student-generated knowledge, such as a clear worked explanation of a difficult concept or a consolidated set of past-paper answers, is generated once in a chat thread and then effectively lost to everyone who was not present in that conversation at that time. Over a full degree programme, this pattern repeats across dozens of courses and cohorts, so that each new group of students effectively rebuilds, informally and from scratch, organizational work that earlier cohorts have already done and lost.
+Compounding this fragmentation is a second and more recent shift in student behaviour: the rapid adoption of general-purpose generative AI chatbots as an informal tutor for revision, explanation, and problem-solving. Surveys across multiple countries report that a large majority of university students already use such tools for some part of their academic work, drawn by their availability at any hour and their ability to produce a fluent, confident-sounding explanation for almost any question a student might ask. This convenience, however, is shadowed by a well-documented weakness of large language models: because these systems generate text by predicting likely word sequences rather than by retrieving verified facts from a trustworthy source, they can produce answers that sound authoritative while being partly or entirely incorrect, a phenomenon generally referred to as hallucination. A recent thematic analysis of how senior computer engineering students actually experience this problem found that the most commonly reported issues were fabricated citations and invented facts delivered with the same confident tone as accurate information, and that many students still hold an inaccurate mental model of the underlying system, believing it retrieves answers from a stored database rather than generating them statistically (Shoufan & Esmaeil, 2026). The same study found that most students rely on intuitive judgement rather than systematic verification to catch these errors, which is a particularly risky strategy in technical subjects such as computer security or algorithms, where an incorrect but plausible-sounding explanation can quietly reinforce a misconception rather than correct one. For a student trying to revise a specific course using a general-purpose chatbot, the tool's authority-sounding tone is not itself evidence that the answer reflects what was actually taught in that student's own lecture notes, slides, or set textbook.
+Within the wider field of natural language processing, one of the most consistent responses to the hallucination problem has been retrieval-augmented generation, an architecture in which a language model's response is conditioned on passages retrieved from a curated external knowledge source rather than generated purely from the patterns encoded in its training data (Lewis et al., 2020). The approach has been shown across a growing body of educational technology research to measurably improve the factual grounding of AI-generated answers when the retrieval source is restricted to course-specific material rather than the open web, and a recent systematic survey of retrieval-augmented generation in education catalogues a wide and rapidly growing range of applications, from short-answer tutoring to full-course content management (Li et al., 2025). Two recent deployments illustrate what course-grounded retrieval-augmented systems look like in practice and what they can achieve. KITE, a retrieval-augmented tutoring system built for an introductory artificial intelligence course, combines a multi-stage retrieval pipeline over lecture slides and textbook content with an intent-aware response strategy, and was found in evaluation to produce responses with high faithfulness and context relevance scores when judged against instructor-authored reference answers (Jain et al., 2026). CyberBOT, deployed in a graduate-level cloud computing course at Arizona State University, goes a step further by validating each generated answer against a domain-specific cybersecurity ontology before it reaches the student, specifically to reduce the risk of unsafe or misleading guidance in a subject where incorrect advice can have real security consequences (Zhao et al., 2025). Both systems demonstrate that grounding an AI assistant's answers in a defined, course-specific body of material is a workable and measurably effective way to narrow the gap between what a general-purpose chatbot can plausibly say and what a specific course actually teaches, which is the same principle this proposal seeks to apply within a broader, resource-repository-backed student collaboration context rather than a single course deployment.
+The pattern of fragmented, informally organized digital collaboration is, if anything, more pronounced in the Kenyan university context, where institutional e-learning infrastructure has developed unevenly against a backdrop of persistent national connectivity constraints. A comprehensive literature review of e-learning implementation across Kenyan public universities found that the country's digital divide between urban and rural areas remains substantial, with average internet access estimated at roughly 69 percent and broadband network coverage reaching only around 17 percent of the country's landmass, a gap that directly shapes how consistently students can rely on any single online platform for coursework (Kibuku, Ochieng, & Wausi, 2020). The same review found that where learning-management systems have been adopted, their use in practice tends to be asynchronous and content-centred: lecturers upload lecture notes, tests, and assignments to the institutional portal, and students download and work through this material individually, because the systems in common use were not designed to support structured collaborative group work among students. Consistent with this finding, the review reports that a substantial proportion of surveyed e-learners cited a lack of lecturer feedback and collaborative engagement as a significant barrier, and identifies the absence of collaboration among e-learning participants as one of several recurring, unresolved challenges facing Kenyan higher education more broadly. Against this institutional backdrop, it is unsurprising that Kenyan university students, much like their peers elsewhere, have filled the collaboration gap informally, using WhatsApp groups, shared Google Drive folders, and Telegram channels to do the discussion and resource-sharing work that the official learning-management system was never built to support. The effect compounds the international pattern already described: students in resource-constrained institutional settings are simultaneously more dependent on informal tools to fill genuine gaps in official provision, and less able to assume that a fast, reliable internet connection will always be available to reach whichever platform currently holds the material they need.
+At Dedan Kimathi University of Technology, and specifically within the School of Computer Science and Information Technology, this pattern is a familiar part of student life. Undergraduate students in the Bachelor of Science in Computer Science programme typically carry several concurrent course units each semester, spanning theory-heavy subjects such as computer security, mathematically dense subjects such as machine learning, and design-oriented subjects such as human-computer interaction, each generating its own stream of lecture slides, past papers, tutorial sheets, and group-discussion threads. Group assignments and revision groups are coordinated largely through WhatsApp, shared folders are assembled ad hoc through Google Drive links passed around in those same chats, and when a student wants a quick clarification of a concept outside class hours, a general-purpose AI chatbot is often the fastest thing to turn to, carrying with it the same hallucination risk documented among computer engineering students elsewhere (Shoufan & Esmaeil, 2026). This risk is particularly consequential in a specialization such as computer security and cryptography, the researcher's own area of focus within the programme, where a subtly incorrect explanation of a cryptographic primitive, an attack model, or a security design principle is not merely an inconvenience but can actively mislead a student's understanding of material that is later examined and, beyond the classroom, applied in real security-relevant work. Final-year students preparing for major project defences, in particular, need to revisit foundational course material accurately and efficiently while simultaneously managing significant project workloads, which sharpens the practical value of a system that can answer a targeted question against a student's own verified course material rather than against the internet at large. It is this specific population, technically capable undergraduate students juggling multiple concurrent, content-heavy course units within a resource-constrained but rapidly digitalizing university environment, that forms the target group for the platform proposed in this study.
+Taken together, these global, national, and institutional threads point to the same underlying need: a system designed specifically around the workflow of a student trying to organize, discuss, and revise material for a defined set of university courses, rather than a general-purpose messaging, storage, or AI tool repurposed for that role. Such a system would need to solve two distinct but related problems. It would need to give course materials a stable, structured home organized by the categories that actually matter to a student, namely which course, which topic, and which semester the material belongs to, so that finding a specific resource does not depend on remembering which chat thread it was shared in. It would also need to ensure that when a student asks an AI assistant a question, the assistant answers from that student's own indexed, verified course materials rather than from the AI's broad and unverifiable general knowledge, directly addressing the hallucination risk documented in the literature reviewed above. The remainder of this proposal develops this need into a formal problem statement, a set of specific objectives, and a methodology for designing, building, and evaluating a prototype that addresses both halves of the problem within a realistic project scope.
+1.2 Statement of the Problem
+University students coordinating coursework currently rely on a patchwork of general-purpose tools, chat applications for discussion, generic cloud storage for files, and separate learning-management portals for official course content, none of which was designed for academic collaboration specifically, as established in the background above. Course material shared this way is scattered across tools by convention rather than by any deliberate structure, discussions of a specific concept are buried within chronological chat history rather than organized by topic, and freshly generated student explanations are effectively lost to anyone who was not present in the conversation at the time they were shared. This lack of structure is not a minor inconvenience: in the Kenyan university context specifically, existing e-learning systems have been found to function largely as asynchronous, content-dumping repositories rather than as spaces for structured collaboration, with a documented lack of collaboration among e-learning participants standing out as one of the recurring, unresolved challenges facing the sector (Kibuku, Ochieng, & Wausi, 2020).
+At the same time, students increasingly turn to general-purpose AI chatbots to fill the gap left by fragmented, poorly searchable course materials, seeking quick explanations and revision help outside class hours. Because these tools generate answers from broad training knowledge rather than from a student's specific lecture notes and materials, they carry a well-documented risk of producing hallucinated content, answers that sound fluent and confident but are partly or entirely fabricated. A recent empirical study of how university students in a technical programme actually experience this problem found that fabricated citations and confidently delivered but incorrect explanations were the most commonly reported issues, and that most students detect such errors through intuitive judgement rather than systematic verification, a detection strategy shown to be unreliable precisely in the unfamiliar or complex topics where AI assistance is most needed (Shoufan & Esmaeil, 2026). For a student revising a subject such as computer security, where a subtly incorrect explanation of a cryptographic concept can mislead rather than clarify, this is a consequential and not merely theoretical risk.
+No currently available tool addresses both halves of this problem together. General-purpose messaging and storage tools organize material chronologically rather than by course, topic, or semester, so locating a specific past resource depends on remembering where and when it was shared rather than on any searchable structure, while general-purpose AI chatbots answer from unverifiable general knowledge rather than from a student's own verified course materials, so their fluency and confidence are not evidence of accuracy relative to what was actually taught. The problem this study addresses, therefore, is the absence of a course-scoped system that both organizes academic resources by the categories students actually use to locate them and grounds AI-assisted revision help in a student's own indexed course materials rather than in the AI model's broad and unverifiable general knowledge.
+1.3 Objectives
+General Objective
+To design, develop, and evaluate a course-based collaboration platform that organizes university course materials in a structured resource repository and provides a retrieval-augmented AI study assistant that answers student questions using that student's own indexed course materials.
+Specific Objectives
+(i)  To investigate the specific shortcomings that undergraduate students experience when using existing general-purpose tools to organize, share, and discuss course materials, through a structured survey and follow-up interviews with a defined sample of students.
+(ii)  To design and develop a resource repository module that organizes uploaded course materials by course, topic, and semester, with searchable metadata that allows students to locate relevant resources quickly.
+(iii)  To design and develop a retrieval-augmented AI study assistant that generates answers to student questions by first retrieving relevant passages from that student's own indexed course materials and then grounding its response in those retrieved passages.
+(iv)  To incorporate collaborative learning features including topic-based discussion forums, peer question-and-answer spaces, shared annotations, and lecturer verification of learning resources to distinguish the platform from conventional learning management systems.
+(v)  To integrate intelligent features such as personalized learning recommendations, AI-generated quizzes, automated content summarization, and semantic search to enhance the educational value and innovation of the proposed platform.
+(vi)  To implement learning analytics capabilities that provide students with insights into their learning progress while enabling lecturers to identify commonly accessed resources and topics requiring additional instructional support.
+1.4 Research Questions
+(i)  What specific shortcomings do undergraduate students experience when using existing general-purpose tools to organize, share, and discuss course materials?
+(ii)  How can course materials be organized into a repository structured by course, topic, and semester, with metadata that allows students to search for and locate relevant resources efficiently?
+(iii)  How can a retrieval-augmented AI study assistant be designed so that its answers to student questions are grounded in that student's own indexed course materials rather than in the model's general training knowledge?
+(iv)  To what extent are the study assistant's generated answers grounded in the source course material, and how do pilot student users rate the usability of the resulting prototype?
+(v)  How can collaborative learning features including discussion forums, peer question-and-answer spaces, and shared annotations be integrated to enhance student engagement and knowledge sharing?
+(vi)  How can learning analytics be implemented to provide actionable insights into student learning progress and resource utilization patterns?
+1.5 Justification
+This study is justified first by the direct benefit it offers to the undergraduate students who are its intended users. Students in course-heavy technical programmes, such as the Bachelor of Science in Computer Science at Dedan Kimathi University of Technology, currently spend a measurable amount of study time simply locating the right resource among scattered chat threads and shared folders before they can even begin revising, and a structured, searchable repository organized by course, topic, and semester directly reduces that overhead. Beyond convenience, students benefit from a study assistant that is grounded in their own verified course materials rather than in a general-purpose chatbot's unverifiable training knowledge, which matters most precisely in technical subjects, such as the researcher's own specialization in computer security and cryptography, where an incorrect but confidently delivered explanation can mislead a student's understanding of examinable and practically consequential material.
+The platform distinguishes itself from conventional learning management systems through its integration of intelligent features including personalized learning recommendations that adapt to individual student needs, AI-generated quizzes that provide targeted practice opportunities, automated content summarization that helps students quickly grasp key concepts, and semantic search that locates resources based on meaning rather than exact keyword matches. These features collectively transform the platform from a passive content repository into an active learning environment that adapts to each student's unique requirements.
+Furthermore, the platform addresses the documented lack of structured collaboration in existing e-learning systems by incorporating topic-based discussion forums that organize conversations thematically rather than chronologically, peer question-and-answer spaces where students can seek and provide help within a structured framework, shared annotations that allow students to collectively engage with course materials, and lecturer verification mechanisms that ensure the quality and accuracy of learning resources. These collaborative features create a genuine community of learning where students can benefit from collective knowledge while maintaining academic rigor.
+Lecturers and academic departments stand to benefit as well, since a well-organized, searchable repository of course materials reduces the frequency with which students repeat the same basic clarification questions that have already been answered in existing notes or past discussions, and a properly scoped AI assistant can absorb some of that routine explanatory load without displacing the lecturer's own instructional role. At an institutional level, a platform of this kind offers the department a structured, semester-by-semester view of which course materials students actually engage with and which topics generate the most repeated questions, information that is difficult to obtain from the current patchwork of informal messaging and storage tools but that could usefully inform future curriculum and material design decisions.
+The learning analytics capabilities embedded within the platform provide additional value by offering students personalized insights into their learning progress, identifying areas of strength and weakness, and suggesting targeted resources for improvement. For lecturers and administrators, aggregated analytics reveal which resources are most frequently accessed, which topics generate the most questions, and where students consistently struggle, enabling data-driven decisions about curriculum design, resource allocation, and instructional support.
+Finally, this study carries genuine research value beyond its immediate institutional context. Existing retrieval-augmented generation research in education has concentrated heavily on well-resourced institutions in North America, Europe, and East Asia, and the growing body of literature on the technique's educational deployment includes very little empirical work grounded in African, and specifically Kenyan, higher education, despite the fact that the digital divide and informal-tool dependence documented in the Kenyan e-learning literature make the underlying problem, at minimum, equally pressing in this setting (Kibuku, Ochieng, & Wausi, 2020). By evaluating a course-scoped retrieval-augmented assistant within a Kenyan university, this study contributes practical, locally grounded evidence to a literature that currently says very little about how such systems perform, and are received by students, outside the resource-rich institutional contexts in which most prior work has been conducted.
+1.6 Scope
+This study is scoped to the design, development, and evaluation of a web-based prototype comprising two core components — a course-scoped resource repository and a retrieval-augmented AI study assistant — plus the supporting collaborative, intelligent, and learning-analytics features specified in specific objectives (iv)–(vi), delivered incrementally across six Agile sprints (see Appendix B). The prototype will be built and piloted within a defined subset of undergraduate course units offered within the School of Computer Science and Information Technology at Dedan Kimathi University of Technology, selected in consultation with the project supervisor to provide a manageable but representative range of course material types, including lecture slides, past examination papers, and tutorial notes. The target user group for both the requirements-gathering surveys and interviews and the eventual prototype evaluation is undergraduate students enrolled in the selected course units, rather than the wider university population, postgraduate students, or teaching staff, although lecturer perspectives may be sought informally during requirements gathering to validate the accuracy and appropriateness of uploaded course materials.
+Within this scope, the resource repository component is limited to organizing and making searchable materials that students or authorized course representatives upload, tagged by course, topic, and semester, and does not extend to automated content generation, plagiarism detection, or file version control beyond what is necessary for basic resource management. The study assistant component is limited to answering student questions by retrieving and grounding responses in the materials indexed for the courses that student is enrolled in, and does not extend to open-ended general-knowledge question answering, real-time voice interaction, or integration with the university's official learning-management system, any of which would meaningfully expand the project beyond what can be built and properly evaluated within the available time.
+Scalability and Future Enhancement Potential
+While the initial prototype is scoped to a single institution and a limited set of course units, the platform's architecture is designed with scalability in mind. The modular separation between the resource repository, study assistant, and collaborative features allows for incremental expansion to additional departments within Dedan Kimathi University of Technology, and ultimately to other institutions across Kenya and beyond. The database schema and API design can accommodate growth in user numbers, course offerings, and resource volumes without requiring fundamental architectural changes.
+Several opportunities for future enhancement and commercialization have been identified during project scoping:
+1.  Multi-institutional Deployment: The platform could be offered as a service to multiple universities, with each institution maintaining its own course offerings and resource collections while benefiting from the shared infrastructure and continuous improvement of the core platform.
+2.  Advanced AI Features: Future iterations could incorporate more sophisticated AI capabilities including adaptive learning pathways that adjust based on student performance, intelligent tutoring systems that provide step-by-step guidance on complex problems, and automated assessment of student work.
+3.  Integration with Existing Systems: The platform could be extended to integrate with institutional learning management systems, student information systems, and authentication providers, reducing friction for institutions already using such systems.
+4.  Mobile Applications: Native mobile applications for iOS and Android would extend the platform's accessibility and allow students to engage with course materials and the study assistant from any location.
+5.  Commercial Licensing: The platform could be commercialized through a licensing model where institutions pay for deployment, hosting, and ongoing support, generating revenue that could sustain continued development and improvement.
+Features that were considered during the earlier stages of project scoping, including peer-to-peer study group matching, a gamified reputation system rewarding student contributions, and automated quiz generation from indexed course material, are explicitly excluded from the current scope and are instead identified in this proposal as directions for future enhancement once the two core components have been built and evaluated to a reasonable standard. This deliberate narrowing follows directly from the critique that broader, feature-heavy collaboration-platform concepts are difficult for a single developer to build and evaluate with sufficient depth within a constrained project timeline, and that a tightly scoped minimum viable product focused on the two components with the clearest and most differentiated research value, organized resource management and grounded AI assistance, offers a more realistic and academically defensible target for this study.
+1.7 Limitations
+Several anticipated limitations are noted here for transparency. First, the requirements-gathering survey and interviews rely on students' self-reported experiences of existing tool use, which may not perfectly reflect actual behaviour and are subject to the usual limitations of self-report data, including recall bias and the tendency of respondents to overstate or understate the frequency of certain habits. Second, because the prototype will be piloted within a defined subset of course units at a single institution, the resulting usability and retrieval-accuracy findings may not generalize directly to other departments, other universities, or student populations with different technical backgrounds and study habits, and any conclusions drawn should be read as evidence from a bounded pilot rather than as a universal claim about the platform's effectiveness. Third, the study assistant's performance depends in part on the quality, completeness, and currency of the course materials that are uploaded and indexed during the pilot period, so any gaps or errors in that source material will constrain what the assistant can accurately answer, independent of how well the underlying retrieval-augmented architecture itself is designed. Finally, the study assistant's generation component depends on access to a third-party large language model API, so its ongoing availability, cost, and response quality are partly outside the direct control of the project and may affect the consistency of results observed during the evaluation period.
+1.8 Assumptions and Implementation Constraints
+Several assumptions and constraints that may affect the development and deployment of the proposed platform are explicitly stated below:
+Assumptions:
+1.  Availability of Quality Learning Materials: It is assumed that students and lecturers will actively contribute high-quality, accurate course materials to the repository, including lecture slides, notes, past examination papers, and tutorial guides. The reliability of the study assistant's answers depends directly on the quality of the indexed source material.
+2.  Internet Connectivity: It is assumed that pilot participants will have sufficient internet access to use the web-based prototype during the evaluation period. While the platform is designed to be lightweight and efficient, consistent connectivity is required for core functionality.
+3.  Third-Party AI Service Availability: It is assumed that the selected large language model API (Gemini free tier, Groq, or local Ollama) will remain available throughout the development and evaluation phases, with consistent performance.
+4.  Student Engagement: It is assumed that pilot participants will engage meaningfully with the platform, uploading resources, asking questions, participating in discussions, and providing honest feedback during the evaluation phase.
+Implementation Constraints:
+1.  Time Constraints: The project must be completed within a single academic year, constraining the scope of features that can be developed and evaluated. Priority is given to core functionality over enhancements.
+2.  Resource Constraints: The project is being developed by a two-person team with limited budget and infrastructure, requiring careful prioritization and efficient resource utilization.
+3.  Institutional Constraints: The prototype must comply with Dedan Kimathi University of Technology's policies regarding data privacy, authentication, and information systems.
+4.  Technical Constraints: The platform must function within the connectivity and infrastructure limitations documented in the Kenyan e-learning literature, requiring optimization for low-bandwidth environments and minimal resource usage.
+5.  Legal and Ethical Constraints: The platform must comply with Kenyan data protection laws and institutional policies regarding student data, intellectual property, and academic integrity.
+CHAPTER TWO: LITERATURE REVIEW
+2.1 Introduction
+This chapter reviews literature relevant to the two components proposed in this study: course-scoped organization of academic resources and retrieval-augmented AI assistance for student revision. The review is organized around four case studies, each examining a system or body of empirical research that bears directly on some part of the problem introduced in Chapter One. The first two case studies examine deployed retrieval-augmented tutoring systems that ground AI-generated answers in course-specific material, illustrating both the technique's demonstrated benefits and the design choices involved in applying it within a real course. The third case study turns to the local institutional context, reviewing the documented state of e-learning implementation in Kenyan universities to establish the specific shortcomings this study must design around. The fourth case study examines direct empirical evidence of how students experience AI hallucination in a technical academic setting, grounding the problem statement in students' own reported experiences rather than in the researcher's assumptions alone. The chapter concludes by summarizing the weaknesses these four bodies of work share in common, identifying the specific gap this study is positioned to address, and outlining, in a single paragraph, the retrieval-augmented approach proposed to close that gap.
+2.2 Case Studies
+2.2.1 Case Study 1: Retrieval-Augmented Tutoring for Course-Grounded Instruction
+Jain et al. (2026) present KITE, a Knowledge-Informed Tutoring Engine designed as a retrieval-augmented generation-based classroom teaching assistant for algorithmic reasoning and problem-solving tasks in an introductory artificial intelligence course. The system's retrieval pipeline extracts and cleans text from course PDFs, segments the material into overlapping semantic chunks, embeds each chunk using a large embedding model, and retrieves candidate passages through a combination of dense semantic similarity search and sparse keyword matching before reranking the results and passing the eight most relevant chunks to a language model for answer generation. Rather than answering every question in the same way, KITE first classifies a student's query into one of five pedagogical intents, such as a direct factual question, a conceptual doubt, or a request to trace through an algorithm's execution, and tailors its response strategy accordingly, offering direct grounded explanations for factual questions and Socratic, hint-based scaffolding for procedural and debugging questions rather than simply revealing the answer.
+The system was evaluated using a combination of automated grounding metrics, a simulated student pipeline, and expert human review. On the automated metrics, KITE achieved a faithfulness score of 0.85, indicating that the large majority of its answer content was directly supported by the retrieved course material, and a context relevance score of 0.94, indicating that its retrieval pipeline consistently surfaced passages genuinely relevant to the student's question (Jain et al., 2026). In a separate evaluation using a weaker language model as a simulated student, 88.89 percent of previously incorrect or partially correct answers improved after receiving KITE's feedback, and human experts rated the system's scaffolding and guidance positively in more than 93 percent of the reviewed interactions.
+KITE demonstrates convincingly that a multi-stage retrieval pipeline paired with intent-aware response generation can produce course-grounded answers with high measured faithfulness, and its evaluation methodology, comparing generated answers against instructor-authored reference material, offers a directly transferable template for how this study intends to evaluate its own study assistant. At the same time, KITE is deployed for a single course with a fixed, pre-prepared set of lecture and textbook material, and its architecture assumes that course content has already been consolidated into a coherent, well-organized source before indexing begins. It does not address the earlier, more basic problem this study is also concerned with: how course material gets consolidated, organized, and kept current across an entire student cohort and multiple courses in the first place, which is precisely the role the resource repository component of this proposal is intended to fill.
+2.2.2 Case Study 2: Ontology-Grounded RAG for a Safety-Critical Domain
+Zhao et al. (2025) present CyberBOT, a retrieval-augmented question-answering chatbot built specifically for a graduate-level cloud computing course at Arizona State University, motivated explicitly by the observation that in cybersecurity education, where accuracy and safety are paramount, a retrieval-augmented system that merely retrieves loosely relevant context is not sufficient protection against hallucinated or unsafe guidance. The system's architecture layers a domain-specific cybersecurity ontology on top of a standard retrieval-augmented generation pipeline, so that after a preliminary answer is generated from retrieved course material, an ontology verifier checks whether the answer's claims align with a structured, expert-curated representation of cybersecurity concepts and their relationships before that answer is shown to the student, flagging and rejecting responses that fail this check.
+CyberBOT was deployed to more than one hundred graduate students during a live semester of coursework, and its computational evaluation, using both text-generation quality metrics and retrieval-focused faithfulness metrics, reported an average context recall of 0.994 and an average faithfulness score of 0.788 across a large open-ended cybersecurity question-answer benchmark, alongside a parallel quasi-experimental study comparing chatbot-assisted and unassisted student cohorts (Zhao et al., 2025). The developers note explicitly that faithfulness scores were somewhat lower than the retrieval-focused metrics precisely in cases where the retrieved course material did not fully cover a question, at which point the underlying language model tended to fall back on its own general knowledge, a finding that underlines how much a retrieval-augmented system's real-world reliability depends on the completeness of the material it has been given to search.
+CyberBOT is directly relevant to this proposal for two reasons beyond its general demonstration of retrieval-augmented grounding in practice. First, its domain, cybersecurity and cloud computing, overlaps closely with the researcher's own specialization in computer security and cryptography, and its finding that grounding failures cluster around gaps in the underlying knowledge base rather than around the retrieval mechanism itself is a design lesson this proposal takes seriously in scoping the resource repository component around comprehensive, well-tagged course material rather than treating repository completeness as a secondary concern. Second, CyberBOT's ontology-based verification layer illustrates one route to stronger factual guarantees but at a real engineering cost, requiring domain experts to construct and maintain a structured ontology for every subject area covered, a cost that is not realistic for a single-developer capstone project supporting multiple courses across a department. This proposal therefore adopts CyberBOT's core grounding principle, that answers should be checked against retrieved, course-specific material before being trusted, while deliberately choosing a lighter-weight grounding mechanism, prompt-level instruction to prioritize retrieved context together with faithfulness-style evaluation against source material, that is feasible to build and evaluate within the available project timeline.
+2.2.3 Case Study 3: e-Learning Implementation Challenges in Kenyan Universities
+Kibuku, Ochieng, and Wausi (2020) conducted a scoping literature review of forty-eight documents published between 2000 and 2019 to identify the recurring challenges affecting e-learning implementation and delivery across Kenyan public and private universities. Their review organizes these challenges into eight broad categories, including inadequate information and communication technology infrastructure, insufficient technical and pedagogical training for both e-tutors and e-learners, financial and sustainability constraints, negative attitudes toward the perceived quality of e-learning relative to conventional instruction, the absence of a Kenya-specific guiding theory for e-learning practice, and, most directly relevant to this proposal, a documented lack of adequate learner support and collaboration within existing e-learning systems.
+On infrastructure specifically, the review reports that Kenya's rural-urban digital divide leaves average internet access at approximately 69 percent nationally, with broadband network coverage reaching only about 17 percent of the country's landmass at the time of the review, figures the authors draw from national ICT policy and connectivity research to explain why e-learning adoption across institutions has been so uneven (Kibuku, Ochieng, & Wausi, 2020). On collaboration specifically, the review cites earlier empirical work finding that a substantial share of surveyed e-learners experienced a lack of tutor feedback and collaborative engagement, and that existing e-learning systems in Kenyan universities are used largely asynchronously, with lecturers uploading notes, tests, and assignments for individual download rather than designing for structured group interaction, because the platforms in common institutional use were not built with collaborative student work as a primary design goal.
+This review is directly relevant to the present study because it establishes, from documented secondary literature rather than from the researcher's personal assumption alone, that the local institutional environment in which this proposal is situated shares the same underlying structural gap identified in the international literature on informal tool use: existing official systems are not built for collaborative, course-organized student work, which is exactly why students turn to informal, poorly structured alternatives instead. At the same time, the review is limited in scope to describing and categorizing challenges rather than proposing or evaluating a specific technical response to them, and it predates the recent wave of retrieval-augmented generation research reviewed in the two preceding case studies, so it offers no direct guidance on how an AI-assisted component might be designed within a resource-constrained Kenyan institutional setting. This proposal treats the review's documented challenges, particularly limited and uneven connectivity and the absence of structured collaboration tooling, as concrete design constraints, favouring a lightweight, low-bandwidth architecture and prioritizing collaborative features that address the documented gaps.
+2.2.4 Case Study 4: Student Experiences of AI Hallucination in a Technical Programme
+Shoufan and Esmaeil (2026) conducted a qualitative thematic analysis of how sixty-three senior computer engineering students experience, detect, and explain large language model hallucination, based on open-ended survey responses collected within a single technical programme, a student population closely comparable to the target group of this proposal. Their analysis identified four main categories of hallucination issue reported by students, the most common being fabricated or incorrect citations and outright fabrication of facts, dates, or statistics presented with the same confident tone as accurate information, followed by responses that were incomplete, overly generic, or unresponsive to the specific prompt asked.
+On detection, the study found that fewer than half of students' reported detection strategies involved any form of active verification, such as cross-checking against lecture slides or course textbooks, with the majority instead relying on intuitive judgement about whether an answer felt illogical or inconsistent, a strategy the authors describe as unreliable precisely because well-constructed hallucinations that align with a student's prior expectations are the ones least likely to be caught by intuition alone (Shoufan & Esmaeil, 2026). On students' own explanations for why hallucination occurs, the study identified a persistent and technically inaccurate mental model among a meaningful share of respondents, who described the underlying AI system as a database that fabricates an answer only when it cannot locate a stored fact, rather than as a system that generates every answer through statistical prediction regardless of whether reliable information exists.
+This case study is the most directly foundational to this proposal's problem statement, because it provides empirical, student-reported evidence, rather than a technical argument alone, that hallucination is a real and frequently encountered problem specifically within a technical university programme closely comparable to the one in which this study is situated. Its central implication for this proposal is that a technical grounding mechanism, however well engineered, is not sufficient on its own if students continue to evaluate AI answers using unreliable intuitive judgement rather than systematic verification, which suggests that the study assistant proposed in this project should make its grounding visible to the student, for instance by indicating which course material a given answer draws from, rather than presenting a grounded answer in exactly the same unqualified, confident tone that ungrounded chatbots already use. The study's limitations, a single institution, a single technical discipline, and a modest sample of sixty-three respondents, are shared in structure, though not in national context, by the requirements-gathering approach proposed for this study, and its methodology, open-ended survey questions analyzed thematically, directly informs the fact-finding techniques described in Chapter Three.
+2.3 Summary
+Read together, the four case studies reviewed in this chapter reveal a consistent pattern of complementary strengths and gaps. The two retrieval-augmented tutoring systems, KITE and CyberBOT, demonstrate convincingly that grounding AI-generated answers in course-specific material measurably improves factual faithfulness compared to unaugmented general-purpose chatbots, and both offer transferable design and evaluation techniques, multistage retrieval, intent-aware response strategies, and faithfulness-style grounding checks, that this proposal draws on directly. However, both systems are deployed for a single, already-consolidated course, and neither addresses how course material is organized, tagged, and kept current across an entire student cohort and multiple courses before retrieval ever begins, treating that upstream organizational problem as solved rather than as a design challenge in its own right.
+The Kenyan e-learning literature reviewed in the third case study fills part of this gap by documenting, from the local institutional side, why that upstream organizational problem is real and persistent: existing systems remain largely asynchronous content repositories with little structured collaboration, operating within a connectivity environment that constrains what kind of technical solution is realistic to deploy. This literature, however, predates the retrieval-augmented generation research reviewed alongside it and offers no direct technical response to the problem it describes, leaving a clear opening for a study that connects the two literatures rather than treating them separately. The fourth case study closes a different gap, moving the hallucination problem from a general technical claim into direct, student-reported evidence within a comparable technical student population, while also warning that a technically sound grounding mechanism is not sufficient on its own unless the resulting system also helps students verify, rather than simply trust, the answers it produces.
+The clearest weakness shared across all four studies, considered together, is that none of them combines course-scoped resource organization and retrieval-augmented AI assistance into a single system evaluated within a resource-constrained, non-Western institutional setting. KITE and CyberBOT solve the AI-grounding half of the problem within already well-organized, single-course, well-resourced deployments; the Kenyan e-learning literature documents the organizational and infrastructural half of the problem without proposing a grounded AI response to it; and the hallucination-experience study documents why grounding matters to students without addressing how course material should be organized to make that grounding possible at cohort scale in the first place. This proposal is positioned directly at the intersection these four studies leave open.
+2.4 Research Gap
+The specific gap this study addresses is the absence, within the reviewed literature, of a system that combines a structured, metadata-searchable resource repository, organizing course material by course, topic, and semester at the scale of an entire student cohort rather than a single pre-consolidated course, with a retrieval-augmented AI study assistant that grounds its answers in that same organized material, evaluated together within a resource-constrained Kenyan university setting rather than the well-resourced, single-course deployments that dominate the current retrieval-augmented generation literature in education. Existing course-grounded tutoring systems such as KITE and CyberBOT assume the organizational problem is already solved; existing Kenyan e-learning research documents that problem without proposing a grounded AI response; and existing hallucination-experience research establishes why grounding and answer transparency matter to students without connecting that finding to a specific system design. No reviewed study addresses all three concerns, organized cohort-scale resource management, retrieval-augmented grounding, and transparent, verifiable answers, together within a single evaluated prototype, which is the gap this proposal is designed to fill.
+Unique Value Proposition
+The proposed platform offers a unique value proposition that distinguishes it from existing learning management systems and general-purpose AI assistants:
+1.  Integrated Solution: Unlike traditional learning management systems that function as passive content repositories, CampusIQ integrates resource organization, collaborative learning, AI-powered study assistance, and learning analytics within a single unified platform designed specifically for student workflow.
+2.  Course-Grounded AI: Unlike general-purpose AI chatbots that generate answers from broad training knowledge, CampusIQ grounds all AI responses in the student's own indexed course materials, dramatically reducing the risk of hallucination and ensuring answers reflect what was actually taught.
+3.  Visible Grounding: Unlike existing RAG systems that present answers without transparency, CampusIQ surfaces source passages alongside generated answers, enabling students to verify the factual basis of responses and building trust through transparency rather than relying on intuition alone.
+4.  Collaborative Community: Unlike conventional e-learning platforms that emphasize individual consumption of content, CampusIQ incorporates topic-based discussion forums, peer question-and-answer spaces, and shared annotations that create genuine learning communities where students benefit from collective knowledge.
+5.  Intelligent Personalization: Unlike static learning management systems that treat all students identically, CampusIQ provides personalized learning recommendations, AI-generated quizzes, and automated content summarization that adapt to individual student needs and progress.
+6.  Actionable Analytics: Unlike systems that collect data without generating insights, CampusIQ provides students with visibility into their learning progress while equipping lecturers and administrators with aggregated analytics that inform curriculum decisions and resource allocation.
+7.  Resource-Constrained Design: Unlike systems built for well-resourced institutions, CampusIQ is designed specifically for the connectivity and infrastructure constraints documented in the Kenyan e-learning literature, employing a lightweight architecture that functions efficiently in low-bandwidth environments.
+2.5 Proposed Methodology
+To address this gap, the proposed system pairs a resource repository, in which uploaded course materials are tagged by course, topic, and semester and indexed with searchable metadata, with a retrieval-augmented study assistant built on a standard retrieve-then-generate architecture: incoming student questions are embedded and matched against vector representations of that student's own indexed course material, the most relevant passages are retrieved, and a large language model is prompted to generate an answer using only those retrieved passages as grounding context, with the retrieved source passages surfaced to the student alongside the answer so that, in direct response to the verification concerns raised in the fourth case study, the student can see and check what the answer is actually grounded in rather than being asked to trust it on tone alone. This architecture will be implemented as a web-based prototype using a React and TypeScript frontend, a Node.js and tRPC application layer, and a PostgreSQL database (via Supabase) with the pgvector extension supporting semantic retrieval directly alongside the relational course and metadata tables, an approach that keeps the system's infrastructure footprint modest and consistent with the connectivity and resourcing constraints documented in the Kenyan e-learning literature reviewed above. Intelligent features including personalized learning recommendations, AI-generated quizzes, automated content summarization, and semantic search will be integrated to enhance the platform's educational value. Collaborative learning features including topic-based discussion forums, peer question-and-answer spaces, shared annotations, and lecturer verification of resources will distinguish the platform from conventional learning management systems. Learning analytics capabilities will be implemented to provide students with insights into their learning progress while enabling lecturers to identify commonly accessed resources and topics requiring additional instructional support.
+CHAPTER THREE: METHODOLOGY
+3.1 Introduction
+This chapter describes the methodology that will be used to investigate the research questions set out in Chapter One and to design, build, and evaluate the prototype proposed in Chapter Two. The chapter begins by describing the fact-finding techniques that will be used to gather requirements directly from the target student population, before describing the Agile software development approach that will guide the construction of the prototype. It then outlines the system's functional and non-functional requirements, its proposed architecture and database design, the development tools and technologies selected for implementation, and the testing strategy that will be applied throughout development. The chapter closes by describing the evaluation plan through which the completed prototype's retrieval accuracy and student usability will be assessed, directly operationalizing the fourth specific objective set out in Chapter One.
+3.2 Fact Finding Techniques
+Requirements for this study will be gathered primarily through a structured student survey, administered electronically to a representative sample of undergraduate students within the selected pilot course units in the School of Computer Science and Information Technology. The survey will collect both quantitative data, such as the frequency with which respondents use specific tools, WhatsApp, Google Drive, Telegram, and general-purpose AI chatbots, for coursework, and qualitative data, such as open-ended descriptions of specific frustrations respondents have experienced trying to locate a past resource or verify an AI-generated answer against their own course material. This approach follows the open-ended, thematic data-collection design used successfully to surface comparable AI hallucination experiences within a similarly sized technical student population in the fourth case study reviewed in Chapter Two (Shoufan & Esmaeil, 2026).
+The survey will be followed by a smaller number of semi-structured interviews with a purposively selected subset of respondents, chosen to represent a range of survey response patterns, to explore in greater depth the specific workflows students currently use to organize and revise course material and the specific circumstances under which they have encountered or suspected an AI hallucination in their own coursework. Where feasible, brief informal consultations will also be sought with the lecturers of the selected pilot course units, primarily to confirm which uploaded materials are accurate, current, and appropriate for indexing, since the reliability of the eventual study assistant's grounded answers depends directly on the quality of the source material it is built from, a dependency highlighted explicitly in the CyberBOT case study reviewed in the previous chapter.
+Finally, a brief review of existing documentation, including the university's current learning-management system structure and any publicly available course outlines for the selected pilot units, will be conducted to understand what official digital infrastructure already exists and to ensure the proposed platform is designed to complement rather than needlessly duplicate it. Together, these three techniques, survey, interview, and document review, are intended to directly answer the first research question set out in Chapter One, establishing an evidence base for the specific shortcomings of current tool use before any development work begins.
+3.3 Software Design
+The prototype will be developed using an Agile methodology, structured around short, time-boxed development iterations referred to as sprints, an approach chosen specifically because it allows the highest-value features, the two core components identified in the scope, to be built, tested, and refined incrementally rather than attempting to design the entire system in detail before any code is written (Beck et al., 2001). Each sprint will begin with a short planning session defining a small, achievable set of features to be completed within that iteration, proceed through implementation and informal internal testing, and conclude with a brief review against the sprint's original goals before the next sprint is planned, allowing requirements uncovered during the fact-finding phase, or emerging during early prototype use, to be incorporated into later sprints rather than requiring a full restart.
+Development will follow a minimum-viable-product-first sequence: the resource repository's core upload, tagging, and search functionality will be prioritized in the earliest sprints, since it does not depend on any external AI service and can therefore be tested and refined independently, followed by the retrieval and embedding pipeline underlying the study assistant, and finally the conversational answer-generation interface itself once retrieval quality has been validated against a small manually curated set of test questions. This sequencing directly mirrors the lesson drawn from the CyberBOT case study, that grounding failures cluster around gaps and inconsistencies in the underlying material rather than around the generation step itself, so ensuring the repository and retrieval pipeline are solid before layering conversational generation on top reduces the risk of building an assistant on an unreliable foundation.
+Version control will be maintained throughout development using Git, with a hosted repository (GitHub) used to track incremental progress and to allow the project supervisor to review commits between formal milestones. Each sprint's output will be demonstrated informally, where feasible, to a small number of pilot students drawn from the interview sample described in the previous section, so that early usability feedback can inform design adjustments well before the formal evaluation phase described later in this chapter, rather than surfacing usability problems only after development is complete.
+3.3.1 Preliminary System Design Diagrams
+The following preliminary system design diagrams provide a comprehensive conceptual representation of the proposed system before implementation:
+Context Diagram:
+The context diagram illustrates the proposed system, CampusIQ, and its interactions with external entities. The system interacts with four primary entities: Students, who upload resources, search the repository, ask questions, participate in discussions, and view analytics; Lecturers, who verify resources, participate in discussions, and view aggregated analytics; Administrators, who review, approve, or remove uploaded materials and manage accounts, courses, and permissions (FR7); and the External LLM API, which provides the language model capabilities for the study assistant. Students interact with the system through the web interface to perform all core functions. Lecturers interact through a dedicated interface for verification and analytics. The External LLM API receives prompts containing retrieved passages and student questions, and returns generated answers.
+Use Case Diagram:
+The use case diagram captures the primary use cases and actors:
+* Student Actor: Register and authenticate, Upload course materials, Search and filter resources, Ask questions to study assistant, View grounded answers with source passages, Participate in discussion forums, Create and view shared annotations, Access personalized recommendations, Take AI-generated quizzes, View learning progress analytics, Request lecturer verification of resources
+* Lecturer Actor: Verify uploaded resources, Participate in discussion forums, View aggregated learning analytics, Identify commonly accessed resources and challenging topics
+* System Actor: Generate personalized learning recommendations, Generate AI quizzes, Generate automated content summaries, Perform semantic search
+Entity Relationship Diagram (ERD):
+The core entities and their relationships include:
+* Student: Attributes include id, name, email, university_credentials, enrollment_year
+* Course: Attributes include id, code, name, department, semester_offered
+* Enrolment: Junction entity between Student and Course with attributes id, student_id, course_id, enrollment_date, status
+* Topic: Attributes include id, course_id, name, description, order
+* Resource: Attributes include id, course_id, topic_id, semester, uploader_id, file_type, title, description, upload_date, status, verification_status
+* Chunk: Attributes include id, resource_id, content, vector_embedding, chunk_order
+* Query: Attributes include id, student_id, question_text, timestamp, retrieved_passages, generated_answer, grounding_verified
+* Discussion: Attributes include id, course_id, topic_id, title, created_by, created_date
+* DiscussionPost: Attributes include id, discussion_id, author_id, content, timestamp, parent_post_id
+* Annotation: Attributes include id, resource_id, student_id, content, location_reference, timestamp
+* Quiz: Attributes include id, course_id, topic_id, title, created_by, created_date
+* QuizQuestion: Attributes include id, quiz_id, question_text, correct_answer, options
+* QuizAttempt: Attributes include id, student_id, quiz_id, score, attempt_date
+* Semester: Attributes include id, name, year (core entity per Section 3.7; omitted from the preliminary list and restored here)
+* LearningAnalytics: Attributes include id, student_id, course_id, metric_type, metric_value, recorded_at (per Section 3.7; omitted from the preliminary list and restored here)
+UML Diagrams:
+Additional UML diagrams including Sequence Diagrams for key workflows and Activity Diagrams for user interactions will be developed during the design phase to provide detailed behavioral models of the system. These diagrams will capture the flow of interactions for resource uploading and indexing, question answering through the RAG pipeline, and collaborative discussion participation.
+3.4 Preliminary Data Processing and Analysis
+Quantitative survey data on tool-use frequency and reported frustrations will be summarized using descriptive statistics, including frequency counts and simple cross-tabulations by year of study, to identify which shortcomings are most widely shared across the pilot student population rather than isolated to a small number of respondents. Qualitative data from open-ended survey responses and interview transcripts will be analyzed using thematic analysis, following the coding-then-theme-building approach used in the fourth case study reviewed in Chapter Two, in which meaningful text segments are first assigned descriptive codes and then grouped into broader themes through iterative comparison and refinement (Shoufan & Esmaeil, 2026).
+Once the prototype's study assistant is functional, its generated answers will be assessed for grounding using a faithfulness-style evaluation comparable to the metrics used to evaluate both retrieval-augmented systems reviewed in Chapter Two: a set of test questions drawn from the indexed pilot course material will be answered by the assistant, and each answer's claims will be checked against the specific passages retrieved to support it, recording whether the answer is fully supported, partially supported, or unsupported by the retrieved material. Student usability feedback collected after the pilot period will be analyzed descriptively, summarizing respondents' ratings of perceived usefulness, ease of locating resources through the repository, and trust in the study assistant's answers, alongside any open-ended comments, which will themselves be thematically coded using the same approach applied to the earlier requirements-gathering data.
+3.5 System Requirements
+3.5.1 Functional Requirements
+Table 1 summarizes the functional requirements the prototype is expected to satisfy, derived directly from the specific objectives set out in Chapter One.
+________________
+
+
+Table 1: Functional Requirements
+
+
+ID
+	Requirement
+	Related Objective
+	FR1
+	Students can register and authenticate using their university credentials.
+	(i)
+	FR2
+	Authorized users can upload course materials tagged with course, topic, and semester metadata.
+	(ii)
+	FR3
+	Students can search and filter the resource repository by course, topic, semester, and keyword.
+	(ii)
+	FR4
+	The system indexes uploaded materials into a vector representation to support semantic retrieval.
+	(iii)
+	FR5
+	Students can submit a natural-language question and receive an answer grounded in retrieved passages from their own indexed course materials.
+	(iii)
+	FR6
+	The system displays the source passages an answer is grounded in alongside the generated answer.
+	(iii), (iv)
+	FR7
+	Administrators can review, approve, or remove uploaded materials.
+	(ii)
+	FR8
+	The system provides personalized learning recommendations based on student interaction patterns and learning progress.
+	(v)
+	FR9
+	The system generates AI quizzes from indexed course materials to provide targeted practice opportunities.
+	(v)
+	FR10
+	The system generates automated content summaries of uploaded course materials to help students quickly grasp key concepts.
+	(v)
+	FR11
+	The system performs semantic search that matches queries to content based on meaning rather than exact keyword overlap.
+	(v)
+	FR12
+	Students can participate in topic-based discussion forums organized by course and topic.
+	(iv)
+	FR13
+	Students can ask and answer questions in peer question-and-answer spaces within the platform.
+	(iv)
+	FR14
+	Students can create and share annotations on course materials for collaborative engagement.
+	(iv)
+	FR15
+	Lecturers can verify the accuracy and appropriateness of uploaded learning resources.
+	(iv)
+	FR16
+	Students can view personalized learning progress dashboards with insights into their performance.
+	(vi)
+	FR17
+	Lecturers can view aggregated analytics identifying commonly accessed resources and topics requiring additional instructional support.
+Note on FR7/FR15: Lecturers are the primary verifiers of course resources (FR15); Administrators review, approve, or remove materials for platform policy and account/course management (FR7). Both write to Resource.verification_status; lecturer verification is course-scoped, administrator action is platform-wide.
+	(vi)
+	________________
+3.5.2 Non-Functional Requirements
+Table 2 summarizes the non-functional requirements the system must meet to be usable within the connectivity and resourcing constraints documented in the Kenyan e-learning literature reviewed in Chapter Two.
+Table 2: Non-Functional Requirements
+ID
+	Requirement
+	Category
+	NFR1
+	The system shall return search results within 2 seconds under normal load.
+	Performance
+	NFR2
+	The system shall be accessible via standard web browsers on desktop and mobile devices.
+	Usability
+	NFR3
+	The system shall enforce course-scoped access control so students can only access materials for courses they are enrolled in.
+	Security
+	NFR4
+	The system shall maintain data privacy in accordance with Kenyan data protection regulations.
+	Security
+	NFR5
+	The system shall be operable on low-bandwidth connections with page loads under 3 seconds.
+	Performance
+	NFR6
+	The system shall maintain uptime of at least 99% during the pilot evaluation period.
+	Reliability
+	NFR7
+	The system shall provide user interfaces in English with clear, accessible language.
+	Usability
+	NFR8
+	The system shall log all user interactions for audit and analytics purposes.
+	Maintainability
+	3.5.3 Intelligent Features
+The platform incorporates the following intelligent features to enhance educational value and innovation:
+________________
+
+
+Table 3: Intelligent Features
+Feature
+	Description
+	Implementation Approach
+	Personalized Learning Recommendations
+	Suggest relevant resources and study materials based on student's course enrollment, past queries, and learning progress.
+	Collaborative filtering algorithms analyzing user behavior patterns and resource access history.
+	AI-Generated Quizzes
+	Automatically generate practice quizzes from indexed course materials with questions covering key concepts and learning objectives.
+	RAG pipeline extracting key concepts from indexed materials and constructing question-answer pairs using the LLM.
+	Automated Content Summarization
+	Generate concise summaries of uploaded course materials to help students quickly grasp essential information.
+	Summarization prompts to the LLM using course material as source context.
+	Semantic Search
+	Locate resources based on meaning rather than exact keyword matches, improving discovery of relevant material.
+	Vector embedding-based similarity search using the pgvector extension.
+	3.5.4 Collaborative Learning Features
+The platform incorporates the following collaborative learning features to distinguish it from conventional learning management systems:
+Table 4: Collaborative Learning Features
+Feature
+	Description
+	Implementation Approach
+	Topic-Based Discussion Forums
+	Structured discussion spaces organized by course and topic, where students can post questions, share insights, and engage in academic discussions.
+	Threaded discussion model with topic-based categorization and moderation capabilities.
+	Peer Question-and-Answer Spaces
+	Dedicated spaces where students can ask questions and receive answers from peers, with upvoting and best-answer selection.
+	Q&A model similar to Stack Overflow, with reputation points and answer validation.
+	Shared Annotations
+	Students can highlight and annotate course materials, with annotations visible to peers for collaborative engagement.
+	Annotation model linking comments and highlights to specific locations within resources.
+	Lecturer Verification
+	Lecturers can review, verify, and endorse uploaded resources, ensuring quality and accuracy of learning materials.
+	Verification workflow with approval status indicators and lecturer dashboard.
+	3.5.5 Learning Analytics Capabilities
+The platform incorporates the following learning analytics capabilities:
+Table 5: Learning Analytics Capabilities
+Feature
+	Description
+	Student Benefit
+	Lecturer Benefit
+	Personal Learning Progress
+	Visual dashboard showing resource engagement, quiz performance, and topic mastery.
+	Identify areas of strength and weakness; track learning goals.
+	—
+	Resource Access Analytics
+	Aggregated data on which resources are most frequently accessed by students.
+	—
+	Identify high-value resources and materials that need improvement.
+	Topic Difficulty Identification
+	Analysis of query patterns and quiz performance to identify topics where students consistently struggle.
+	—
+	Target instructional support and curriculum adjustments to challenging topics.
+	Question Frequency Analysis
+	Tracking of repeated questions to identify concepts that require additional clarification.
+	—
+	Address common misunderstandings through targeted instruction.
+	These requirements will be refined and reprioritized as needed once the fact-finding phase described earlier in this chapter is complete, but they represent the baseline scope against which the Agile sprints described in section 3.3 will be planned.
+3.6 Proposed System Architecture
+Figure 1 illustrates the proposed system architecture. Students interact with the platform through a web-based frontend built in React and TypeScript, which communicates with an application layer built in Node.js using tRPC, a framework chosen for its ability to share type definitions directly between frontend and backend, reducing the class of integration errors that commonly arise in projects with a comparable but looser REST API boundary. The application layer exposes two primary services: a resource repository service, responsible for handling material uploads, metadata tagging, and search, and a study assistant service, responsible for embedding incoming student questions, retrieving relevant passages, and orchestrating calls to an external language model API to generate grounded answers.
+Both services share a single PostgreSQL database, managed through Drizzle ORM, extended with the pgvector extension (via Supabase) so that vector embeddings of indexed course material can be stored and queried for semantic similarity directly alongside the relational tables that track courses, topics, semesters, and uploaded resource metadata, avoiding the added operational complexity of running a separate, dedicated vector database for a project of this scale. When a student submits a question, the study assistant service embeds the question, retrieves the most semantically similar indexed passages from that student's enrolled courses, and passes those retrieved passages, together with the student's question, to the language model API as grounding context, instructing the model to base its answer only on the supplied passages; the retrieved passages are then returned to the frontend alongside the generated answer so the student can see, and if necessary verify, exactly what material the answer draws from.
+Intelligent features including personalized recommendations, AI-generated quizzes, and automated summarization are implemented as additional services within the application layer, leveraging the same RAG infrastructure. Collaborative features including discussion forums, Q&A spaces, and shared annotations are built on the core data model, with dedicated service endpoints for each functionality. Learning analytics are implemented through a combination of database queries, event logging, and visualization services that generate dashboards for students and lecturers.
+  
+
+Figure 1: Proposed System Architecture
+3.6.1 Retrieval-Augmented Generation Workflow
+The RAG workflow consists of the following steps:
+Step 1: Resource Upload and Metadata Tagging
+* Students upload course materials (PDFs, documents, presentations)
+* Materials are tagged with metadata including course, topic, semester, and uploader information
+* Lecturer verification may be requested for quality assurance
+Step 2: Text Extraction and Preprocessing
+* Uploaded documents are parsed to extract text content
+* Text is cleaned of formatting artifacts and normalized
+* Documents are segmented into overlapping semantic chunks, following the section-aware chunking approach used in the KITE case study
+Step 3: Vector Embedding and Indexing
+* Each text chunk is processed through an embedding model to generate a vector representation capturing its semantic meaning
+* Embeddings are stored in the PostgreSQL database using the pgvector extension (Supabase)
+* Metadata associations are maintained so each embedding is linked to its source resource, course, topic, and semester
+Step 4: Question Submission
+* Student submits a natural-language question through the web interface
+* The system verifies the student's enrolled courses to scope the retrieval
+Step 5: Query Embedding and Semantic Retrieval
+* The student's question is embedded using the same embedding model
+* Semantic similarity search is performed against the vector store, retrieving the top-k most relevant passages
+* Results are filtered based on course enrollment to ensure students only access materials from their enrolled courses
+Step 6: Context Assembly and Prompt Construction
+* Retrieved passages are assembled into a grounding context
+* A prompt is constructed containing the retrieved passages and the student's question, with explicit instructions to base the answer only on the provided context
+Step 7: Answer Generation
+* The prompt is sent to the LLM API (Gemini, Groq, or local Ollama)
+* The LLM generates an answer grounded in the retrieved passages
+Step 8: Verification and Presentation
+* The generated answer and source passages are returned to the frontend
+* Source passages are displayed alongside the answer, allowing students to verify the grounding
+* The interaction is logged for analytics and evaluation purposes
+  
+
+Figure 2: RAG Workflow
+The workflow diagram illustrates the end-to-end process from resource upload through answer generation and presentation, showing each step and the data flow between components.
+3.7 Database Design Considerations
+The database design centres on a small number of core entities: Student, Course, Enrolment, Topic, Resource, and Semester, with the Resource entity carrying the metadata fields, course, topic, semester, uploader, and file type, that support the repository's search and filtering functionality described in Chapter One. Each Resource is associated with one or more embedded Chunk records, representing the semantically segmented, vector-embedded portions of that resource's text content that the study assistant retrieves against, following the section-aware chunking approach used in the KITE case study reviewed in Chapter Two, in which document headers are retained and a modest overlap is preserved between adjacent chunks to avoid splitting a single idea across a retrieval boundary.
+Additional entities support collaborative and intelligent features: Discussion and DiscussionPost for topic-based forums, Annotation for shared annotations on resources, Quiz, QuizQuestion, and QuizAttempt for AI-generated quizzes, and LearningAnalytics for tracking student progress and resource engagement.
+A Query entity will log each question a student submits to the study assistant together with the identifiers of the passages retrieved to answer it, supporting both the faithfulness-style evaluation described in section 3.4 and, at an aggregate level, the kind of departmental insight into recurring student questions described as a benefit of this study in the justification presented in Chapter One. Access control will be enforced at the database query level, so that a student's retrieval and query operations are always scoped to the courses that student is enrolled in, directly implementing the non-functional security requirement listed in Table 2 rather than relying solely on frontend-level restrictions that could be bypassed by a direct API call.
+3.8 Development Tools and Technologies
+Table 6 summarizes the primary development tools and technologies selected for the prototype, reflecting a stack chosen for its strong TypeScript support end-to-end, its suitability for a two-person team timeline, and its established fit for the kind of structured, relational-plus-vector data model described in the preceding section.
+________________
+
+
+Table 6: Development Tools and Technologies
+Layer
+	Technology
+	Frontend Hosting
+	Vercel (free tier)
+	Backend Hosting
+	Render (free tier)
+	Database, Auth, Storage
+	Supabase (free tier – PostgreSQL with pgvector)
+	Frontend Framework
+	React, TypeScript
+	Application / API layer
+	Node.js, tRPC
+	AI / Language Model
+	Gemini free tier, Groq free tier, or local Ollama (if hardware supports it)
+	Version Control
+	Git and GitHub
+	Design
+	Figma (interface mockups)
+	Testing / API tooling
+	Automated unit/integration tests (Jest/Vitest); manual API testing (Postman)
+	Note: The original paid LLM API and cloud database hosting costs are eliminated by using free tiers and/or local models. The only remaining expenses are internet, printing, and a small contingency.
+3.9 Testing Strategy
+Testing will proceed at multiple levels throughout development:
+Unit Testing:
+Unit tests will verify individual functions within the resource repository and study assistant services, particularly the metadata-tagging and chunking logic, in isolation from the rest of the system, catching basic implementation errors early and cheaply within each sprint. Tests will be written using a JavaScript testing framework and integrated into the development workflow.
+Integration Testing:
+Integration tests will verify that the frontend, application layer, and database interact correctly end-to-end for the system's core workflows: uploading and retrieving a resource, submitting a question and receiving a grounded answer, and enforcing course-scoped access control, since these cross-component interactions are where the majority of defects in a system of this kind tend to surface.
+________________
+
+
+System Testing:
+System testing will validate that the complete system meets all functional and non-functional requirements defined in section 3.5. This includes testing intelligent features, collaborative features, and learning analytics capabilities.
+Acceptance Testing:
+Acceptance testing will be conducted with pilot users to validate that the platform meets their needs and expectations. This will include structured usability sessions where pilot students perform defined tasks while being observed, followed by feedback collection.
+Table 7: Test Cases
+Test Case ID
+	Description
+	Type
+	Expected Outcome
+	TC01
+	User registration with valid university credentials
+	Functional
+	User account created successfully
+	TC02
+	Resource upload with complete metadata
+	Functional
+	Resource stored and indexed
+	TC03
+	Search by course, topic, and semester
+	Functional
+	Relevant resources returned
+	TC04
+	Question submission to study assistant
+	Functional
+	Grounded answer with source passages displayed
+	TC05
+	Access control enforcement for course enrollment
+	Security
+	Student cannot access materials from unenrolled courses
+	TC06
+	Semantic search for concept-based retrieval
+	Functional
+	Resources with similar meaning returned
+	TC07
+	Discussion forum post creation and response
+	Functional
+	Posts displayed in thread structure
+	TC08
+	Shared annotation creation and viewing
+	Functional
+	Annotations visible to authorized peers
+	TC09
+	Personalized recommendation generation
+	Functional
+	Relevant resources suggested based on user history
+	TC10
+	AI-generated quiz from indexed materials
+	Functional
+	Quiz with relevant questions generated
+	TC11
+	Learning analytics dashboard display
+	Functional
+	Progress metrics and insights displayed correctly
+	TC12
+	System performance under normal load
+	Performance
+	Search results within 2 seconds
+	________________
+3.10 Evaluation Plan
+The completed prototype will be evaluated in two parallel strands, directly operationalizing the fourth specific objective and its corresponding research question set out in Chapter One.
+Strand 1: Retrieval and Answer Accuracy Assessment
+The first strand assesses retrieval and answer accuracy: a set of test questions covering the indexed pilot course material will be submitted to the study assistant, and each generated answer will be checked against the source passages it was grounded in, recording the proportion of answers that are fully supported by the retrieved material, following the same faithfulness-comparison logic used to evaluate the two retrieval-augmented systems reviewed in Chapter Two (Jain et al., 2026; Zhao et al., 2025). Where an answer is found to be unsupported or only partially supported by its retrieved context, the underlying cause, whether a genuine retrieval failure, a gap in the indexed source material, or a generation error despite adequate retrieved context, will be recorded to distinguish weaknesses in the resource repository's coverage from weaknesses in the study assistant's retrieval or generation logic.
+Strand 2: Student Usability and Trust Assessment
+The second strand assesses student usability and trust, through a structured questionnaire administered to the pilot group of students after a defined period of supervised use of the prototype, covering perceived usefulness of the resource repository's search and organization features, ease of locating relevant material compared to the participant's previously reported workflow, and the participant's confidence in the study assistant's answers given the visibility of its source passages. Where time and access permit, a brief comparison will also be drawn between student-reported trust in the prototype's grounded answers and previously reported trust in general-purpose AI chatbots, directly testing whether visible grounding measurably changes how students evaluate an AI-generated answer, a question raised but not directly tested in the fourth case study reviewed in Chapter Two.
+________________
+
+
+Evaluation Metrics:
+The following metrics will be used to evaluate the prototype:
+Table 8: Evaluation Metrics
+Metric
+	Description
+	Target
+	Measurement Method
+	Faithfulness Score
+	Proportion of answer claims supported by retrieved passages
+	≥ 0.85
+	Manual verification against source passages
+	Context Relevance Score
+	Proportion of retrieved passages relevant to the question
+	≥ 0.90
+	Manual assessment of retrieved passages
+	Answer Completeness
+	Proportion of questions fully answered from retrieved materials
+	≥ 0.80
+	Manual verification against test question set
+	Retrieval Precision
+	Proportion of retrieved passages that are relevant to the query
+	≥ 0.85
+	Manual relevance assessment
+	Usability Score
+	Mean student rating of platform usability (1-5 scale)
+	≥ 4.0
+	Structured questionnaire
+	Trust Score
+	Mean student rating of trust in study assistant answers (1-5 scale)
+	≥ 4.0
+	Structured questionnaire
+	Time to Locate Resource
+	Mean time to find a specific resource using the repository
+	≤ 30 seconds
+	Timed task completion during usability testing
+	Evaluation Phases:
+The evaluation will be conducted in three phases:
+1.  Phase 1: Technical Evaluation — Automated and manual verification of retrieval accuracy and answer grounding using the test question set.
+2.  Phase 2: Usability Testing — Supervised use of the prototype by pilot students followed by structured questionnaire administration.
+3.  Phase 3: Comparative Analysis — Comparison of student-reported trust in the platform's grounded answers versus previously reported trust in general-purpose AI chatbots.
+The combined results of both evaluation strands will be reported against the baseline shortcomings identified during the fact-finding phase, allowing a direct assessment of whether, and to what extent, the developed prototype addresses the problem set out in Chapter One.
+REFERENCES
+Beck, K., Beedle, M., van Bennekum, A., Cockburn, A., Cunningham, W., Fowler, M., Grenning, J., Highsmith, J., Hunt, A., Jeffries, R., Kern, J., Marick, B., Martin, R. C., Mellor, S., Schwaber, K., Sutherland, J., & Thomas, D. (2001). Manifesto for agile software development. https://agilemanifesto.org/
+Jain, M., Bhatt, T., Pitts, G., Pandya, A., Brusilovsky, P., Norouzi, N., Hellas, A., Leinonen, J., & Akram, B. (2026). Retrieval-augmented tutoring for algorithm tracing and problem-solving in AI education. arXiv. https://arxiv.org/abs/2605.12988
+Kibuku, R. N., Ochieng, D. O., & Wausi, A. N. (2020). e-Learning challenges faced by universities in Kenya: A literature review. The Electronic Journal of e-Learning, 18(2), 150–161. https://doi.org/10.34190/EJEL.20.18.2.004
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Kuttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. Advances in Neural Information Processing Systems, 33, 9459–9474.
+Li, Z., Wang, Z., Wang, W., Hung, K., Xie, H., & Wang, F. L. (2025). Retrieval-augmented generation for educational application: A systematic survey. Computers and Education: Artificial Intelligence, 8, Article 100417.
+Shoufan, A., & Esmaeil, A.-A.-A. (2026). AI hallucination from students' perspective: A thematic analysis. arXiv. https://arxiv.org/abs/2602.17671
+Zhao, C., De Maria, R., Kumarage, T., Chaudhary, K. S., Agrawal, G., Li, Y., Park, J., Deng, Y., Chen, Y.-C., & Liu, H. (2025). CyberBOT: Towards reliable cybersecurity education via ontology-grounded retrieval augmented generation. arXiv. https://arxiv.org/abs/2504.00389
+APPENDICES
+Appendix A: Resources (Hardware and Software)
+Table 9 lists the hardware and software resources required to carry out this project.
+Table 9: Resources (Hardware and Software)
+Category
+	Item
+	Purpose
+	Hardware
+	Personal laptop (developer workstation)
+	Application development and testing
+	Hardware
+	Smartphone (Android)
+	Mobile responsiveness testing
+	Hardware
+	Reliable internet connection
+	Cloud service access, API calls, version control
+	Software
+	Visual Studio Code
+	Code editor
+	Software
+	Node.js runtime
+	Application server runtime
+	Software
+	Supabase (PostgreSQL with pgvector)
+	Database, authentication, storage
+	Software
+	Git and GitHub
+	Version control and collaboration
+	Software
+	Figma
+	Interface design and mockups
+	Software
+	Postman
+	API testing
+	Software
+	Gemini/Groq API or local Ollama
+	Retrieval-augmented answer generation
+	Software
+	Vercel & Render
+	Frontend and backend hosting
+	________________
+Appendix B: Project Gantt Chart
+Table 10 presents the proposed project timeline across a six-month implementation period, organized into the major phases described in Chapter Three. Each marked cell indicates the month(s) during which a given phase is the primary focus of work, though minor overlap between adjacent phases, such as ongoing testing during a later development sprint, is expected in practice.
+Table 10: Project Gantt Chart
+Activity
+	M1
+	M2
+	M3
+	M4
+	M5
+	M6
+	Literature review & proposal finalization
+	X
+	
+
+	
+
+	
+
+	
+
+	
+
+	Requirements gathering (survey & interviews)
+	X
+	X
+	
+
+	
+
+	
+
+	
+
+	System design and architecture planning
+	
+
+	X
+	X
+	
+
+	
+
+	
+
+	Sprint 1: Core repository features
+	
+
+	
+
+	X
+	
+
+	
+
+	
+
+	Sprint 2: RAG pipeline and retrieval
+	
+
+	
+
+	X
+	X
+	
+
+	
+
+	Sprint 3: AI assistant and grounding
+	
+
+	
+
+	
+
+	X
+	X
+	
+
+	Sprint 4: Collaborative features
+	
+
+	
+
+	
+
+	
+
+	X
+	
+
+	Sprint 5: Intelligent features
+	
+
+	
+
+	
+
+	
+
+	X
+	
+
+	Sprint 6: Learning analytics
+	
+
+	
+
+	
+
+	
+
+	X
+	
+
+	Integration and system testing
+	
+
+	
+
+	
+
+	
+
+	
+
+	X
+	Pilot evaluation and data collection
+	
+
+	
+
+	
+
+	
+
+	
+
+	X
+	Report writing and finalization
+	
+
+	
+
+	
+
+	
+
+	
+
+	X
+	________________
+Appendix C: Budget
+Table 11 presents the estimated project budget, denominated in Kenyan Shillings (KES). The budget reflects the use of free-tier services (Vercel, Render, Supabase, Gemini/Groq/Ollama) and therefore includes only essential miscellaneous expenses.
+Table 11: Estimated Project Budget
+Item
+	Estimated Cost (KES)
+	Internet connectivity / data bundles
+	2,000
+	Printing and binding of proposal and final report
+	2,500
+	Miscellaneous / contingency
+	1,000
+	Total
+	5,500
+
+================================================================
+APPENDIX D: REFINEMENT LOG (Refined Copy — December 2026)
+================================================================
+This refined copy was saved separately from the original proposal. The
+original file "CampusIQ_Project_Proposal" (ID 1D3bZeHI6hG6wWHbVgrQkIObbLdhMB0sQuDQTFuJlKhQ)
+was NOT modified, moved, renamed, or deleted. All corrections below were
+applied only to this refined copy.
+
+C-01: Section 3.8 — "solo-developer timeline" corrected to "two-person team
+timeline." The project team is two persons (Section 1.8, Implementation
+Constraints #2). The original wording contradicted the team size.
+
+C-02: Table 6 (Development Tools) — testing row aligned with Appendix A.
+Original: "Automated unit/integration tests; manual API testing."
+Refined: "Automated unit/integration tests (Jest/Vitest); manual API
+testing (Postman)." Appendix A already listed Postman; Table 6 omitted it.
+Both now agree.
+
+C-03: Section 1.6 (Scope) — "exactly the two components" clarified. The
+original scope sentence implied the prototype contains only the repository
+and the assistant, but specific objectives (iv)–(vi) and the six-sprint
+Gantt chart (Appendix B) include collaborative, intelligent, and analytics
+features. Refined wording: two core components plus supporting features
+per objectives (iv)–(vi), delivered incrementally. No scope was expanded;
+the clarification matches the objectives and Gantt chart already in the
+proposal.
+
+C-04: Section 3.3.1 (Preliminary Context Diagram) — Administrator added.
+The original preliminary list named only Students, Lecturers, and the LLM
+API, omitting Administrators despite FR7 ("Administrators can review,
+approve, or remove uploaded materials") and the UML Use Case Diagram's
+Administrator actor. Restored to match FR7.
+
+C-05: Section 3.3.1 (Preliminary ERD list) — Semester and LearningAnalytics
+restored. Section 3.7 lists Semester as a core entity and LearningAnalytics
+as an analytics entity, but the preliminary ERD list in Section 3.3.1
+omitted both. Added with attributes matching Section 3.7.
+
+C-06: Table 1 (Functional Requirements) — FR7/FR15 overlap clarified.
+FR7 (admin review) and FR15 (lecturer verification) both write to
+Resource.verification_status. Added a note: lecturers verify course
+resources (course-scoped); administrators act platform-wide for policy,
+accounts, and courses. No requirement was changed; the note records the
+intended division of responsibility.
+
+Analysis notes (no text change, for the record):
+- Hosting: proposal consistently specifies Render (Table 6, Appendix A).
+  The UML draft's "Railway" was the error; the proposal needed no fix.
+  See the refined UML package Error Log E-01.
+- Entity names: proposal consistently uses Enrolment, Chunk,
+  DiscussionPost, Query (Sections 3.3.1, 3.7). The UML draft's
+  CourseMember, Embedding, Reply, ai_conversations were the errors; the
+  proposal needed no fix. See the refined UML package Error Log E-03.
+- Author order: proposal uses "ODHIAMBO JERRY ROWLINS" throughout. The
+  older UML draft reversed it ("Jerry Rowlins Odhiambo"). Standardised
+  in the refined UML package; proposal unchanged.
+
+END OF REFINEMENT LOG

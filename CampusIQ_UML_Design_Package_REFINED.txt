@@ -1,0 +1,774 @@
+CampusIQ
+UML Design Package — REFINED VERSION
+Course-Scoped Resource Repository with a RAG-Based AI Study Assistant
+Prepared by
+Odhiambo Jerry Rowlins & Alvin Ndiritu Wanjiku
+Dedan Kimathi University of Technology — BSc. Computer Science
+Final Year Project — Design Phase Deliverable
+August 2026 (Refined December 2026)
+
+================================================================
+REFINEMENT NOTICE — READ FIRST
+================================================================
+This is a refined copy saved separately from the originals. The original
+files in Drive were NOT modified, moved, renamed, or deleted:
+
+  - Original: CampusIQ_Project_Proposal (ID 1D3bZeHI6hG6wWHbVgrQkIObbLdhMB0sQuDQTFuJlKhQ)
+  - Original: CampusIQ_UML_Design_Package — newer (ID 1vZDsgGB6n6Lct8j0TltqA61xjTlfvTUZM9dUVOzUJ4U, modified 2026-11-27)
+  - Original: CampusIQ_UML_Design_Package — older (ID 1GDw84ZAE7_1zwfjJddJ1licFQz_AFTdXb3P80qOwt3Q, modified 2026-08-05)
+
+This refined version corrects errors found by analysis against the approved
+project proposal (Chapter One objectives, Chapter Three requirements,
+architecture, and database design). See Section 13 for the full error log
+and Section 14 for the traceability matrix. All corrections are UML
+correctness and proposal-alignment fixes — no new features were invented.
+
+================================================================
+Table of Contents
+================================================================
+1. Introduction
+2. System Context Diagram
+3. Use Case Diagram
+3.1 Actor Summary
+4. Use Case Descriptions (UC-01 to UC-12)
+5. Activity Diagrams
+6. Sequence Diagrams
+7. Class Diagram
+8. Entity Relationship Diagram
+9. Component Diagram
+10. Package Diagram
+11. Deployment Diagram
+12. UML Validation Checklist
+13. Design Notes and Refinements (Error Log)
+14. Traceability Matrix (Proposal → UML)
+15. Non-Functional Requirements Mapping
+16. Next Deliverable
+
+================================================================
+1. Introduction
+================================================================
+This document is the refined UML Design Package for CampusIQ, a course-scoped
+resource repository combined with a retrieval-augmented generation (RAG) AI
+study assistant. It translates the approved project proposal and Software
+Design Specification into a set of Unified Modeling Language diagrams that
+describe the system exactly as it is to be built: the same actors, the same
+use cases, and the same data model that will be implemented in the monorepo
+(React + TypeScript frontend, Node.js + tRPC application layer, Drizzle ORM,
+PostgreSQL with the pgvector extension via Supabase).
+
+Ten diagrams are presented, each modelling the system from a different angle
+— structural (class, ERD, component, package, deployment) and behavioural
+(use case, activity, sequence). Every diagram was drawn and rendered from
+source (PlantUML/Graphviz) rather than hand-sketched, so the notation —
+multiplicities, composition, actor generalisation, crow's-foot cardinality —
+is precise and internally consistent across sections.
+
+Source of truth: CampusIQ_Project_Proposal, July 2026. Where the earlier UML
+drafts disagreed with the proposal (hosting target, entity names, actor set),
+this refined version follows the proposal. See Section 13 for each fix.
+
+================================================================
+2. System Context Diagram
+================================================================
+The context diagram places CampusIQ at the centre and shows every actor and
+external system that touches it, without exposing any internal structure.
+
+Actors (human):
+- Student — registers, joins courses, uploads and browses resources, asks
+  the AI assistant, participates in discussions and Q&A, annotates, takes
+  quizzes, and tracks personal progress.
+- Lecturer — uploads resources, verifies uploaded resources, moderates
+  discussions, manages course resources, and views course-level analytics.
+- Administrator — manages accounts, courses, permissions, platform
+  monitoring, and system configuration (per proposal FR7). Note: proposal
+  Section 3.3.1 omits Administrator from its preliminary context list; this
+  refined version restores Administrator to match FR7 and the Use Case
+  Diagram. See Error Log E-08.
+
+External systems:
+- LLM Provider (Gemini free tier / Groq free tier / local Ollama) — called
+  by the AI Study Assistant module to generate grounded answers and to
+  generate embeddings. The proposal treats embedding and generation as the
+  same provider family; this diagram shows one LLM Provider boundary.
+- Supabase (PostgreSQL + pgvector, Auth, Storage) — external managed
+  service providing the database, authentication, and object storage.
+- Hosting platforms (Vercel for frontend, Render for backend) — shown as
+  deployment targets in Section 11, not as runtime actors here. They are
+  not interactive actors in the context diagram.
+
+NB: Anything not shown here is internal to CampusIQ.
+
+Figure 1. System Context Diagram — external actors and systems around CampusIQ.
+
+================================================================
+3. Use Case Diagram
+================================================================
+All three human actors share one behaviour — logging in — so the diagram
+factors that out through actor generalisation: Student, Lecturer, and
+Administrator each generalise from a common Registered User actor, and only
+Registered User connects to Login. This is standard UML practice for shared
+behaviour and avoids drawing the same use case three times.
+
+"Ask AI Assistant" (UC-03) carries an «include» relationship to "View Source
+References" (UC-06), because UC-03 defines source display as a mandatory
+step inside the AI question flow rather than something a student triggers
+independently.
+
+"Upload Resource" (UC-02) carries an «include» relationship to "Index
+Resource" (UC-05), because text extraction, chunking, and embedding
+generation are mandatory steps of every successful upload.
+
+Figure 2. Use Case Diagram — Student, Lecturer, and Administrator use cases.
+
+================================================================
+3.1 Actor Summary
+================================================================
+Student — registers, joins courses, uploads and browses resources, asks the
+AI assistant questions, participates in discussions and peer Q&A, creates
+shared annotations, takes AI-generated quizzes, and tracks personal progress.
+
+Lecturer — logs in as a Registered User, uploads resources, verifies
+uploaded resources, moderates discussions, manages course resources, and
+views course-level analytics.
+
+Administrator — logs in as a Registered User and manages accounts, courses,
+permissions, platform monitoring, and system configuration.
+
+Registered User (abstract) — shared Login behaviour only. No direct
+capabilities beyond Login; all concrete capabilities attach to Student,
+Lecturer, or Administrator.
+
+================================================================
+4. Use Case Descriptions
+================================================================
+The use cases below are written to the level of detail an implementer needs:
+preconditions, the numbered main flow, the alternative or exception flow,
+and the postcondition that defines "done."
+
+The original package described only UC-01 to UC-03. This refined version
+adds UC-04 to UC-12 so that every functional requirement FR1–FR17 in the
+proposal has at least one covering use case. See Section 14 for the
+FR → UC mapping.
+
+----------------------------------------------------------------
+UC-01 — Register
+----------------------------------------------------------------
+Use Case ID: UC-01
+Name: Register
+Primary Actor: Student (Lecturer and Administrator accounts are provisioned
+  by an Administrator; see UC-12. Student self-registration is the only
+  public registration path, per proposal FR1.)
+Preconditions: The user does not yet hold a CampusIQ account.
+Main Flow:
+  1. Open the registration page.
+  2. Enter personal details (name, institutional email, password).
+  3. The system validates the input.
+  4. The system creates the account with role = student.
+  5. The user is redirected to the dashboard and is authenticated.
+Alternative Flow — Duplicate Email:
+  The supplied email already exists in the system.
+  The system displays a validation message and returns the user to the
+  registration form. No account is created.
+Postconditions: A new user account exists with role = student and the user
+  is authenticated.
+
+----------------------------------------------------------------
+UC-02 — Upload Resource
+----------------------------------------------------------------
+Use Case ID: UC-02
+Name: Upload Resource
+Primary Actor: Student / Lecturer
+Preconditions: The user is logged in and is a member of the course the
+  resource belongs to (see Enrolment, Section 7). The user has upload
+  permission for that course.
+Main Flow:
+  1. Click Upload.
+  2. Select a file.
+  3. Enter metadata (title, topic, semester).
+  4. The system validates file type and size.
+  5. The system uploads the file to storage (Supabase Storage).
+  6. The system stores the resource metadata (verification_status = pending).
+  7. The system queues the document for text extraction, chunking, and
+     embedding generation (see UC-05).
+Alternative Flow — Invalid File:
+  The file fails type or size validation.
+  The system displays a validation error and does not create a resource
+  record.
+Postconditions: The resource is stored with verification_status = pending
+  and, once indexing completes, becomes retrievable by the AI Study
+  Assistant. It remains pending until verified by a lecturer (UC-08) or
+  reviewed by an administrator (UC-12).
+
+----------------------------------------------------------------
+UC-03 — Ask AI Assistant
+----------------------------------------------------------------
+Use Case ID: UC-03
+Name: Ask AI Assistant
+Primary Actor: Student
+Preconditions: The student is logged in, is enrolled in at least one course,
+  and at least one of those courses has indexed, embedded resources.
+Main Flow:
+  1. The user enters a question.
+  2. The system verifies the student's enrolled courses to scope retrieval
+     (implements NFR3 course-scoped access control).
+  3. The system generates a query embedding.
+  4. The system runs a similarity search over embeddings scoped to the
+     student's enrolled courses.
+  5. The system retrieves the top-ranked chunks.
+  6. The system builds a grounded prompt from the question and retrieved
+     context, with explicit instruction to base the answer only on the
+     supplied passages.
+  7. The system sends the prompt to the LLM and receives a generated answer.
+  8. The system displays the answer together with its supporting source
+     references (see UC-06) and logs the Query for analytics and evaluation.
+Exception Flow — No Relevant Resources:
+  No chunk in the enrolled courses clears the relevance threshold.
+  The system returns: "No sufficient course material was found to answer
+  this question." No call is made to the LLM. The Query is still logged
+  with retrieved_passages = empty.
+Postconditions: The student receives either a grounded, source-attributed
+  answer or an explicit no-match message — the assistant never fabricates
+  an answer with no supporting course material.
+
+----------------------------------------------------------------
+UC-04 — Search and Filter Resources
+----------------------------------------------------------------
+Use Case ID: UC-04
+Name: Search and Filter Resources
+Primary Actor: Student / Lecturer
+Preconditions: The user is logged in.
+Main Flow:
+  1. The user enters a keyword and/or selects filters (course, topic,
+     semester).
+  2. The system searches resource metadata and, for semantic search, runs
+     vector similarity search (see UC-05).
+  3. The system returns matching resources scoped to courses the user is
+     enrolled in (or, for lecturers, courses they teach).
+Alternative Flow — No Matches:
+  No resource matches the query/filters. The system displays an empty
+  result message and offers to clear filters.
+Postconditions: The user sees a filtered, course-scoped result list.
+
+----------------------------------------------------------------
+UC-05 — Index Resource (Text Extraction, Chunking, Embedding)
+----------------------------------------------------------------
+Use Case ID: UC-05
+Name: Index Resource
+Primary Actor: System (triggered by UC-02; not directly actor-invoked)
+Preconditions: A resource record exists with verification_status = pending
+  and a stored file.
+Main Flow:
+  1. The system extracts text from the stored file.
+  2. The system cleans and normalises the text.
+  3. The system segments the text into overlapping semantic chunks
+     (section-aware chunking per proposal Section 3.6.1, Step 2).
+  4. The system generates a vector embedding for each chunk.
+  5. The system stores each Chunk with its vector_embedding (pgvector) and
+     links it to its source Resource, Course, Topic, and Semester.
+Alternative Flow — Extraction Failure:
+  Text cannot be extracted (corrupt/unsupported file). The system marks
+  the resource as indexing_failed, notifies the uploader, and the resource
+  remains non-retrievable.
+Postconditions: All chunks are stored and retrievable; the resource is
+  eligible for RAG retrieval.
+
+----------------------------------------------------------------
+UC-06 — View Source References
+----------------------------------------------------------------
+Use Case ID: UC-06
+Name: View Source References
+Primary Actor: Student (included in UC-03)
+Preconditions: A generated answer exists with retrieved passages.
+Main Flow:
+  1. The system displays the retrieved source passages alongside the answer.
+  2. The student can open each passage's source resource.
+Postconditions: The student can verify the factual basis of the answer.
+
+----------------------------------------------------------------
+UC-07 — Participate in Discussion / Peer Q&A
+----------------------------------------------------------------
+Use Case ID: UC-07
+Name: Participate in Discussion
+Primary Actor: Student / Lecturer
+Preconditions: The user is logged in and is a member of the course.
+Main Flow:
+  1. The user opens a course/topic discussion.
+  2. The user posts a question or reply (DiscussionPost).
+  3. The system stores the post in thread structure.
+Alternative Flow — Moderation:
+  A lecturer or administrator removes a post that violates policy. The
+  post is hidden and the author is notified.
+Postconditions: The post is visible to course members in thread structure.
+
+----------------------------------------------------------------
+UC-08 — Verify Resource
+----------------------------------------------------------------
+Use Case ID: UC-08
+Name: Verify Resource
+Primary Actor: Lecturer
+Preconditions: The lecturer is logged in and teaches the course the
+  resource belongs to. The resource has verification_status = pending.
+Main Flow:
+  1. The lecturer opens the pending verification queue.
+  2. The lecturer reviews the resource.
+  3. The lecturer approves or rejects the resource.
+  4. The system updates verification_status to verified or rejected and
+     notifies the uploader.
+Postconditions: The resource is verified (retrievable with verified badge)
+  or rejected (hidden from retrieval).
+
+----------------------------------------------------------------
+UC-09 — Create Shared Annotation
+----------------------------------------------------------------
+Use Case ID: UC-09
+Name: Create Shared Annotation
+Primary Actor: Student
+Preconditions: The student is logged in and has access to the resource.
+Main Flow:
+  1. The student highlights a location in the resource.
+  2. The student adds annotation text.
+  3. The system stores the Annotation linked to the resource and location.
+Postconditions: The annotation is visible to course peers.
+
+----------------------------------------------------------------
+UC-10 — Take AI-Generated Quiz
+----------------------------------------------------------------
+Use Case ID: UC-10
+Name: Take AI-Generated Quiz
+Primary Actor: Student
+Preconditions: The student is logged in and enrolled in the course. A Quiz
+  exists for the topic (generated by the System from indexed material).
+Main Flow:
+  1. The student opens a quiz.
+  2. The student answers each QuizQuestion.
+  3. The system scores the attempt and stores a QuizAttempt.
+  4. The system displays the score and correct answers.
+Postconditions: The attempt is recorded for learning analytics (UC-11).
+
+----------------------------------------------------------------
+UC-11 — View Learning Analytics
+----------------------------------------------------------------
+Use Case ID: UC-11
+Name: View Learning Analytics
+Primary Actor: Student (personal dashboard) / Lecturer (aggregated views)
+Preconditions: The user is logged in. For lecturers, the user teaches the
+  course being analysed.
+Main Flow:
+  1. The user opens the analytics dashboard.
+  2. The system queries logged interactions (Query, QuizAttempt, resource
+     access events).
+  3. The system displays progress metrics (students) or aggregated
+     insights — commonly accessed resources, difficult topics, repeated
+     questions (lecturers).
+Postconditions: The user sees accurate, course-scoped analytics.
+
+----------------------------------------------------------------
+UC-12 — Administer Platform
+----------------------------------------------------------------
+Use Case ID: UC-12
+Name: Administer Platform
+Primary Actor: Administrator
+Preconditions: The administrator is logged in.
+Main Flow:
+  1. The administrator opens the admin console.
+  2. The administrator performs one or more of: manage accounts, manage
+     courses, review/approve/remove uploaded materials (FR7), manage
+     permissions, monitor platform health, update system configuration.
+  3. The system applies the change and logs it for audit (NFR8).
+Postconditions: The administrative change is applied and auditable.
+
+================================================================
+5. Activity Diagrams
+================================================================
+Both activity diagrams below include the decision branch that its
+corresponding use case description already defines. Modelling only the
+"happy path" would under-specify what the developer actually has to build.
+
+5.1 Upload Resource (mirrors UC-02 + UC-05)
+This flow mirrors UC-02: after the file passes validation, the system runs
+it through storage, text extraction, chunking, and embedding generation
+before persisting it in a pending state and notifying the lecturer.
+Decision branches: file valid? → extractable? → indexing succeeded?
+Each "no" branch terminates with an error state and user notification.
+
+Figure 3. Activity Diagram — Upload Resource.
+
+5.2 Ask AI Assistant (mirrors UC-03)
+This flow mirrors UC-03, including the exception path: if the similarity
+search returns nothing above the relevance threshold, the system
+short-circuits and returns the no-match message rather than proceeding to
+the LLM call. The enrolment-scope check (step 2 of UC-03) is shown as the
+first decision after question entry.
+
+Figure 4. Activity Diagram — Ask AI Assistant, including the no-match
+exception branch.
+
+================================================================
+6. Sequence Diagrams
+================================================================
+6.1 Ask AI Assistant (mirrors UC-03)
+The sequence diagram shows the same flow as Section 5.2, but at the level
+of concrete calls between components: the React frontend, the tRPC API
+layer (Study Assistant router), the embedding/LLM provider, and the
+pgvector-backed PostgreSQL database. The two outcomes from UC-03 are
+modelled as an alt combined fragment rather than as two separate diagrams,
+since they diverge only after the similarity search returns.
+
+Note on "embedding service": the original draft showed a separate
+embedding service lifeline. The proposal architecture has no separate
+embedding service — embedding is performed by the Study Assistant service
+calling the LLM provider's embedding endpoint (or local Ollama). This
+refined version removes the separate lifeline and shows the call as
+StudyAssistant → LLM Provider. See Error Log E-11.
+
+Figure 5. Sequence Diagram — Ask AI Assistant, with an alt fragment for the
+relevant / no-match cases.
+
+6.2 Upload and Index Resource (mirrors UC-02 + UC-05)
+Frontend → tRPC Repository router → Supabase Storage (file) → PostgreSQL
+(Resource row, pending) → async indexing worker: extract → chunk → embed
+(LLM Provider) → store Chunks → notify lecturer. Failure at extraction or
+embedding marks the resource indexing_failed.
+
+Figure 6. Sequence Diagram — Upload and Index Resource.
+
+================================================================
+7. Class Diagram
+================================================================
+The domain model below aligns exactly with the proposal's Section 3.3.1 ERD
+entity list and Section 3.7 database design. The original UML draft used
+different names for the same concepts (User, CourseMember, Embedding,
+Reply, ai_conversations). This refined version renames them to the
+proposal's canonical names so the class diagram, ERD, and Drizzle schema
+use one vocabulary:
+
+  Proposal name (canonical) → Original UML name (deprecated)
+  Student / Lecturer / Administrator (roles of User) → User (kept as
+    supertype; see below)
+  Enrolment → CourseMember
+  Chunk → Embedding
+  DiscussionPost → Reply
+  Query → ai_conversations
+
+Canonical classes:
+- User (id, name, email, password_hash, role, created_at) — supertype for
+  Student, Lecturer, Administrator. Role determines concrete actor.
+  The proposal lists "Student" as the entity; this refined version models
+  User with a role attribute so Lecturer and Administrator accounts share
+  one table, matching the actor generalisation in Section 3.
+- Course (id, code, name, department, semester_offered)
+- Enrolment (id, user_id, course_id, role_in_course, enrollment_date,
+  status) — junction between User and Course; carries the many-to-many
+  relationship and the member's role within a specific course.
+- Topic (id, course_id, name, description, display_order)
+- Semester (id, name, year) — proposal Section 3.7 lists Semester as a core
+  entity; the original UML omitted it. Restored here.
+- Resource (id, course_id, topic_id, semester_id, uploader_id, file_type,
+  title, description, upload_date, status, verification_status)
+- Chunk (id, resource_id, content, vector_embedding vector(1536),
+  chunk_order) — one Resource has many Chunks.
+- Query (id, student_id, course_id, question_text, timestamp,
+  retrieved_passages, generated_answer, grounding_verified) — logs each
+  assistant question for evaluation and analytics. Course-scoped (see
+  Error Log E-06: the original "general conversation" option is removed
+  to enforce NFR3).
+- Discussion (id, course_id, topic_id, title, created_by, created_date)
+- DiscussionPost (id, discussion_id, author_id, content, timestamp,
+  parent_post_id) — threaded replies.
+- Annotation (id, resource_id, student_id, content, location_reference,
+  timestamp)
+- Quiz (id, course_id, topic_id, title, created_by, created_date)
+- QuizQuestion (id, quiz_id, question_text, correct_answer, options)
+- QuizAttempt (id, student_id, quiz_id, score, attempt_date)
+- LearningAnalytics (id, student_id, course_id, metric_type, metric_value,
+  recorded_at) — aggregated progress and engagement records.
+
+Composition (filled diamond) is used wherever the child cannot meaningfully
+exist without its parent — a Topic without a Course, a DiscussionPost
+without a Discussion, a Chunk without a Resource, a QuizQuestion without a
+Quiz. Plain association is used where the link is more of a reference than
+an ownership — a User who uploads a Resource does not own its lifecycle
+the way a Course owns its Topics. Attribute types are written as they will
+actually be declared in PostgreSQL / Drizzle, including vector(1536) on
+Chunk for the pgvector column.
+
+Figure 7. Class Diagram — CampusIQ domain model (proposal-aligned names).
+
+================================================================
+8. Entity Relationship Diagram
+================================================================
+The ERD restates the class diagram as physical tables, using crow's-foot
+notation and PostgreSQL-flavoured types (uuid, timestamptz, text,
+vector(1536)) so it can be read directly against the eventual Drizzle
+schema. Primary keys are marked «PK» and foreign keys «FK»; a filled
+circle-and-crow's-foot pair (●—o‹) reads as "exactly one, related to zero
+or many."
+
+Every class in Section 7 maps to exactly one table here, and vice versa.
+Every relationship in the class diagram has a corresponding foreign key
+and cardinality here. In particular:
+- users 1—* enrolments *—1 courses (many-to-many via enrolments)
+- courses 1—* topics, resources, discussions, quizzes, queries
+- resources 1—* chunks (composition)
+- discussions 1—* discussion_posts (composition, threaded via
+  parent_post_id)
+- quizzes 1—* quiz_questions; students 1—* quiz_attempts *—1 quizzes
+
+The original draft made courses → ai_conversations optional ("a
+conversation can be scoped to a course or left general"). That contradicts
+the proposal's course-scoped retrieval (FR5, NFR3) and the RAG workflow
+(Step 4: "verifies the student's enrolled courses to scope the retrieval").
+This refined version makes queries.course_id mandatory. See Error Log E-06.
+
+Figure 8. Entity Relationship Diagram — PostgreSQL schema with pgvector types.
+
+================================================================
+9. Component Diagram
+================================================================
+The component diagram names the backend layer "tRPC API Layer" rather than a
+generic "Backend", since that is the concrete technology CampusIQ is built
+on: the React frontend calls backend procedures through type-safe tRPC
+routers, not a loosely-typed REST boundary.
+
+The original draft said "Six modules" without naming them. This refined
+version names the six modules behind the tRPC layer, each reading and
+writing through the shared PostgreSQL + pgvector database, with only the
+AI module reaching out to the external LLM provider:
+
+  1. Repository Module — upload, metadata tagging, search/filter (FR2, FR3)
+  2. Study Assistant Module — embedding, retrieval, grounded generation
+     (FR4, FR5, FR6, FR11)
+  3. Collaboration Module — discussions, peer Q&A, annotations,
+     lecturer verification (FR12–FR15)
+  4. Intelligence Module — recommendations, quiz generation,
+     summarisation (FR8, FR9, FR10)
+  5. Analytics Module — progress dashboards, aggregated insights
+     (FR16, FR17)
+  6. Administration Module — accounts, courses, permissions, monitoring
+     (FR7, FR1 provisioning)
+
+Figure 9. Component Diagram — frontend, tRPC module boundaries, database,
+and external LLM provider.
+
+================================================================
+10. Package Diagram
+================================================================
+The package diagram mirrors the monorepo's four-layer folder structure —
+presentation, application, domain, and infrastructure — with each dependency
+arrow drawn in the direction the code actually imports in.
+
+Correction: the original draft stated "domain depends directly on
+infrastructure." That is backwards for a layered architecture and would
+couple the domain to database/storage specifics. The correct direction is:
+presentation → application → domain, and infrastructure → domain
+(infrastructure implements interfaces declared in domain). This is the
+dependency-inversion principle and is also the Clean/Hexagonal direction
+the original draft described as "a stricter" future step — it is in fact
+the correct baseline and is adopted here. See Error Log E-07.
+
+Figure 10. Package Diagram — layered monorepo structure (corrected
+dependency direction).
+
+================================================================
+11. Deployment Diagram
+================================================================
+The deployment diagram maps the logical architecture onto its actual hosting
+targets: a React frontend on Vercel, a Node.js tRPC API server on Render,
+and Supabase providing both the PostgreSQL database (with the pgvector
+extension enabled) and object storage for uploaded files. The AI module's
+calls to the external LLM provider are shown leaving the Render node
+directly, since that call originates from the API server, not the browser.
+
+Correction: the original draft said "Railway." The proposal (Table 6,
+Appendix A) specifies Render (free tier) for backend hosting. This refined
+version follows the proposal: Render. See Error Log E-01.
+
+Figure 11. Deployment Diagram — CampusIQ hosting targets (Vercel, Render,
+Supabase).
+
+================================================================
+12. UML Validation Checklist
+================================================================
+Before implementation begins, each item below should hold true across the
+package as a whole:
+
+* Every actor in the Use Case Diagram has at least one use case reachable
+  from it (directly or via generalisation to Registered User).
+* Every use case with a documented alternative or exception flow (UC-02,
+  UC-03, UC-04, UC-05, UC-07) has that branch represented in its activity
+  or sequence diagram.
+* Every class in the Class Diagram maps to exactly one table in the Entity
+  Relationship Diagram, and vice versa.
+* Every relationship in the Class Diagram has a corresponding foreign key
+  and cardinality in the ERD.
+* Every component in the Component Diagram has a single, clearly named
+  responsibility and only the dependencies it needs.
+* Every node in the Deployment Diagram corresponds to a real, named part
+  of the target hosting architecture (Vercel, Render, Supabase).
+* No diagram introduces a feature that is absent from the approved project
+  proposal.
+* Every functional requirement FR1–FR17 is covered by at least one use
+  case (see Section 14).
+* Every non-functional requirement NFR1–NFR8 is addressed by at least one
+  design decision (see Section 15).
+
+================================================================
+13. Design Notes and Refinements (Error Log)
+================================================================
+This refined package is functionally the same design as the original drafts,
+redrawn with correct UML notation and aligned to the proposal. The
+following adjustments were made, each one a correctness fix rather than a
+new feature:
+
+E-01 Hosting target: "Railway" → "Render". Proposal Table 6 and Appendix A
+  specify Render (free tier). The UML draft's "Railway" contradicted the
+  proposal. Fixed in Section 11 and Figure 11.
+
+E-02 Cross-reference: UC-02 precondition cited "CourseMember, Section 6."
+  CourseMember/Enrolment is modelled in Section 7 (Class Diagram), not
+  Section 6 (Sequence Diagram). Fixed to "Enrolment, Section 7."
+
+E-03 Entity naming: CourseMember → Enrolment, Embedding → Chunk,
+  Reply → DiscussionPost, ai_conversations → Query. The proposal
+  (Sections 3.3.1, 3.7) uses Enrolment, Chunk, DiscussionPost, Query.
+  The UML draft used different names for the same concepts, which would
+  have produced a Drizzle schema disagreeing with the proposal. Renamed
+  throughout Sections 7–8. User is retained as the supertype of
+  Student/Lecturer/Administrator (proposal lists "Student"; a single users
+  table with role is the implementable equivalent).
+
+E-04 Missing Semester entity: proposal Section 3.7 lists Semester as a core
+  entity; the UML draft omitted it. Restored in Sections 7–8.
+
+E-05 Missing use cases: the original package described only UC-01–UC-03
+  but the proposal defines FR1–FR17. Added UC-04 (Search), UC-05 (Index),
+  UC-06 (View Sources), UC-07 (Discussion), UC-08 (Verify), UC-09
+  (Annotate), UC-10 (Quiz), UC-11 (Analytics), UC-12 (Administer) so every
+  FR is covered. See Section 14.
+
+E-06 Course-scoping: the original ERD allowed "general" AI conversations
+  with no course. That contradicts FR5 and NFR3 (course-scoped access
+  control) and the RAG workflow Step 4. Fixed: queries.course_id is now
+  mandatory; retrieval is always scoped to enrolled courses.
+
+E-07 Package dependency direction: "domain depends on infrastructure" →
+  "infrastructure depends on domain." The original direction was backwards
+  and would couple the domain to PostgreSQL/storage specifics. Fixed in
+  Section 10.
+
+E-08 Administrator actor: proposal Section 3.3.1 omits Administrator from
+  its preliminary context list, but FR7 requires administrators and the
+  Use Case Diagram includes Administrator. Restored Administrator in
+  Section 2 to match FR7. (Proposal Section 3.3.1 should be updated to
+  list Administrator; see the refined proposal's change log.)
+
+E-09 UC-02 actor: older draft listed only "Student" as UC-02 primary
+  actor; newer draft correctly listed "Student/Lecturer." Retained the
+  newer (correct) version and added the upload-permission precondition.
+
+E-10 UC-01 actor scope: clarified that public self-registration is for
+  Students only (FR1); Lecturer/Administrator accounts are provisioned
+  via UC-12. The original draft implied anyone could register as any role.
+
+E-11 Sequence lifeline: removed the separate "embedding service" lifeline.
+  The proposal has no separate embedding service; embedding is performed
+  by the Study Assistant module calling the LLM provider. Fixed in
+  Section 6.1.
+
+E-12 Component naming: "Six modules" were unnamed. Named them in
+  Section 9 and mapped each to its FRs.
+
+E-13 UC-02 flow vs Activity flow: the Activity Diagram mentioned
+  "metadata generation" but UC-02's main flow did not. Aligned both to
+  the proposal RAG workflow: extract → chunk → embed (UC-05). UC-02 now
+  queues indexing; UC-05 performs it.
+
+E-14 UC-03 precondition: added the enrolment-scope check (NFR3) as an
+  explicit step. The original precondition ("course has indexed
+  resources") did not state that retrieval is scoped to enrolled courses.
+
+E-15 Postcondition wording: "It remains unverified until it is confirmed"
+  → "It remains pending until verified by a lecturer (UC-08) or reviewed
+  by an administrator (UC-12)." The original was vague about who confirms.
+
+E-16 Typos and style: "i.e Logging in" → "i.e. logging in"; "The User  is"
+  (double space) → "The user is"; "System runs" → "The system runs";
+  consistent "The system" phrasing throughout UC-01–UC-03.
+
+E-17 Table of Contents: removed placeholder page numbers (2, 3, 3, 4…)
+  which were not real pagination. Section numbers are now the reference.
+
+E-18 Author name: standardised to "Odhiambo Jerry Rowlins" (proposal
+  order) throughout. The older UML draft used "Jerry Rowlins Odhiambo"
+  and listed only one author; the newer draft listed both authors
+  correctly. Retained both authors.
+
+E-19 Section 13 restoration: the newer UML draft (2026-11-27) truncated
+  before Section 13 (Design Notes). The older draft (2026-08-05) contained
+  Section 13. Restored and expanded it as this Error Log so the
+  refinement history is not lost.
+
+Next deliverable: the Database Design Document (DDD) — the complete
+PostgreSQL schema normalised to 3NF, with constraints, indexes, foreign
+keys, and the pgvector embedding strategy spelled out table by table. The
+Entity Relationship Diagram in Section 8 is the direct basis for that
+schema.
+
+================================================================
+14. Traceability Matrix (Proposal → UML)
+================================================================
+Proposal FR → Covering UC(s) → Class/Component
+FR1  Register/authenticate          → UC-01 (+ UC-12 provisioning) → User, tRPC Auth
+FR2  Upload with metadata           → UC-02, UC-05 → Resource, Repository
+FR3  Search/filter                  → UC-04 → Resource, Repository
+FR4  Index to vectors               → UC-05 → Chunk, Study Assistant
+FR5  Ask grounded question          → UC-03 → Query, Study Assistant
+FR6  Show source passages           → UC-06 (included in UC-03) → Query, Study Assistant
+FR7  Admin review/approve/remove    → UC-12 → Resource, Administration
+FR8  Personalised recommendations   → UC-11 (recommendations view) → Intelligence
+FR9  AI-generated quizzes           → UC-10 (+ System generation) → Quiz, QuizQuestion, QuizAttempt, Intelligence
+FR10 Automated summaries            → UC-04 (summary view) → Intelligence
+FR11 Semantic search                → UC-04, UC-05 → Chunk, Study Assistant
+FR12 Discussion forums              → UC-07 → Discussion, DiscussionPost, Collaboration
+FR13 Peer Q&A                       → UC-07 → Discussion, DiscussionPost, Collaboration
+FR14 Shared annotations             → UC-09 → Annotation, Collaboration
+FR15 Lecturer verification          → UC-08 → Resource, Collaboration
+FR16 Student progress dashboard     → UC-11 → LearningAnalytics, Analytics
+FR17 Lecturer aggregated analytics  → UC-11 → LearningAnalytics, Analytics
+
+Proposal Objectives (i)–(vi) → Covered by: (i) UC-01–UC-04; (ii) UC-02,
+UC-04, UC-05; (iii) UC-03, UC-05, UC-06; (iv) UC-07–UC-09; (v) UC-10 +
+Intelligence module; (vi) UC-11.
+
+================================================================
+15. Non-Functional Requirements Mapping
+================================================================
+NFR1 Search < 2s          → pgvector index on Chunk.vector_embedding;
+                            repository search paginated; tested by TC12.
+NFR2 Browser accessible   → React + TypeScript responsive frontend (Vercel).
+NFR3 Course-scoped access → Enrolment checks in every tRPC router; queries
+                            always filtered by enrolled courses; tested by
+                            TC05. No "general" conversation path (E-06).
+NFR4 Data privacy (Kenya) → Supabase Auth + row-level security; no
+                            cross-course data leakage; audit logging (NFR8).
+NFR5 Low-bandwidth < 3s   → Lightweight pages, paginated lists, compressed
+                            assets; tested under throttled network.
+NFR6 Uptime ≥ 99% (pilot) → Vercel + Render + Supabase managed hosting;
+                            health checks; tested during pilot.
+NFR7 English UI           → Single-language UI; accessible copy.
+NFR8 Interaction logging  → Query, QuizAttempt, and access-event tables;
+                            admin audit log (UC-12).
+
+================================================================
+16. Next Deliverable
+================================================================
+Database Design Document (DDD) — full PostgreSQL schema (3NF), constraints,
+indexes (including pgvector HNSW/IVFFlat index on Chunk.vector_embedding),
+foreign keys, and the embedding strategy (model, dimension 1536, chunking
+parameters). Basis: Section 8 ERD.
+
+================================================================
+END OF REFINED PACKAGE
+================================================================
+Original files untouched. This refined copy is saved separately as
+"CampusIQ_UML_Design_Package_REFINED" for review before any adoption.
